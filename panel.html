@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Cultivos OBJ | Grupo 503</title>
+<link rel="stylesheet" href="estilos.css">
+
+</head>
+
+<body data-page="team">
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-icon">🌱</span> GreenTrack
+  </a>
+
+  <div class="top-actions">
+    <span id="team-label" class="team-label"></span>
+    <button id="logout" class="ghost">Cerrar sesión</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="page-intro">
+    <p class="eyebrow">PANEL PRIVADO DEL EQUIPO</p>
+    <h1>Sistema de Cultivos OBJ 🌿</h1>
+    <p class="muted">
+      Aquí solamente aparecen las macetas asignadas a tu equipo.
+    </p>
+  </section>
+
+  <section class="project-roster" aria-label="Datos del proyecto y equipo">
+    <div>
+      <p class="eyebrow">PROYECTO ESCOLAR · GRUPO 503</p>
+      <div class="roster-title">Sistema de Cultivos OBJ</div>
+      <p class="roster-sub">Integrantes del proyecto</p>
+    </div>
+    <div class="roster-names">
+      <span>Obed Emmanuel</span>
+      <span>Brisa Karime</span>
+      <span>Giovanni Alberto</span>
+    </div>
+  </section>
+
+  <p id="team-status" class="message" role="status"></p>
+
+  <section class="stats">
+
+    <article class="stat">
+      <span>🌱 Mis cultivos</span>
+      <strong id="total-cultivos">—</strong>
+    </article>
+
+    <article class="stat">
+      <span>📈 En seguimiento</span>
+      <strong id="en-crecimiento">—</strong>
+    </article>
+
+    <article class="stat">
+      <span>🌽 Cosechados</span>
+      <strong id="cosechados">—</strong>
+    </article>
+
+  </section>
+
+  <section class="section">
+
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">TUS MACETAS</p>
+        <h2>Mis plantas</h2>
+      </div>
+
+      <button id="refresh-team" class="secondary">
+        ↻ Actualizar
+      </button>
+    </div>
+
+    <div id="plants" class="plant-grid">
+      <div class="empty">Cargando…</div>
+    </div>
+
+  </section>
+
+  <section class="forms-grid">
+
+    <form id="plant-form" class="form-card">
+
+      <h2>🌱 Identidad y siembra</h2>
+
+      <label>
+        Cultivo
+        <select name="id_cultivo" class="plant-select" required></select>
+      </label>
+
+      <label>
+        Apodo de la planta
+        <input name="nombre_planta" maxlength="120" required placeholder="Ej. Elotito">
+      </label>
+
+      <label>
+        Fecha de siembra
+        <input name="fecha_siembra" type="date">
+      </label>
+
+      <button class="primary">Guardar datos</button>
+      <p class="message"></p>
+
+    </form>
+
+    <form id="growth-form" class="form-card">
+
+      <h2>📊 Bitácora de crecimiento</h2>
+
+      <label>
+        Cultivo
+        <select name="id_cultivo" class="plant-select" required></select>
+      </label>
+
+      <label>
+        Fecha de medición
+        <input name="fecha_registro" type="date" required>
+      </label>
+
+      <div class="two">
+
+        <label>
+          Altura (cm)
+          <input name="altura_cm" type="number" min="0" step="0.1" required>
+        </label>
+
+        <label>
+          Cantidad de hojas
+          <input name="cantidad_hojas" type="number" min="0" step="1" required>
+        </label>
+
+      </div>
+
+      <label>
+        Cambios observados
+        <textarea name="cambios_observados" rows="3" placeholder="Color, grosor, espiga, jilote…"></textarea>
+      </label>
+
+      <button class="primary">Guardar medición</button>
+      <p class="message"></p>
+
+    </form>
+
+    <form id="care-form" class="form-card">
+
+      <h2>💧 Cuidados agrícolas</h2>
+
+      <label>
+        Cultivo
+        <select name="id_cultivo" class="plant-select" required></select>
+      </label>
+
+      <label>
+        Tipo de cuidado
+        <select name="tipo_cuidado" required>
+          <option>Riego</option>
+          <option>Polinización</option>
+          <option>Abono</option>
+          <option>Poda</option>
+          <option>Limpieza</option>
+          <option>Otro</option>
+          <option>Cosecha</option>
+        </select>
+      </label>
+
+      <label>
+        Fecha
+        <input name="fecha_cuidado" type="date" required>
+      </label>
+
+      <label>
+        Detalles
+        <textarea name="detalles" rows="3" required placeholder="Describe el cuidado realizado"></textarea>
+      </label>
+
+      <button class="primary">Registrar evento</button>
+      <p class="message"></p>
+
+    </form>
+
+  </section>
+
+  <section class="section history-card">
+
+    <div class="section-heading">
+
+      <div>
+        <p class="eyebrow">SEGUIMIENTO</p>
+        <h2>Historial por planta</h2>
+      </div>
+
+      <label class="history-filter">
+        Cultivo
+        <select id="history-crop" class="plant-select"></select>
+      </label>
+
+    </div>
+
+    <div id="history" class="table-wrap">
+      <p class="empty">Selecciona un cultivo para consultar su historial.</p>
+    </div>
+
+  </section>
+
+</main>
+
+
+
+<script src="app.js"></script>
+
+</body>
+</html>

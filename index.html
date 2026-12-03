@@ -1,0 +1,60 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090e17">
+  <title>Sistema de Cultivos OBJ | GreenTrack</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body data-page="home">
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-icon">🌱</span> GreenTrack</a>
+  <nav><a href="#huerto">Huerto público</a><a href="admin.html">Administración docente</a></nav>
+</header>
+<main class="container">
+  <section class="hero">
+    <div><p class="eyebrow">PORTAL DEL HUERTO ESCOLAR · CICLO 2026</p>
+   <br> <h1>SISTEMA DE CULTIVOS OBJ</h1><br>
+      <p class="hero-copy">Un espacio para dar seguimiento al crecimiento, los cuidados y la cosecha de cada planta.</p>
+    </div>
+    <div class="login-card">
+      <div class="brand-mark">🌿</div><p class="eyebrow">ACCESO DE EQUIPOS</p><h2>Entra a tus cultivos</h2>
+      <form id="login-form">
+        <label for="clave">Clave de acceso del equipo</label>
+        <input id="clave" name="clave" autocomplete="current-password" required placeholder="Escribe tu clave">
+        <button class="primary" type="submit">Entrar al panel</button>
+        <p id="login-message" class="message" role="status"></p>
+      </form>
+      <small>Usa la clave asignada a tu equipo.</small>
+    </div>
+  </section>
+  <section class="project-roster" aria-label="Grupo y participantes">
+    <div>
+      <p class="eyebrow">PROYECTO · GRUPO 503</p>
+      <div class="roster-title">Sistema de Cultivos OBJ</div>
+      <p class="roster-sub">Equipo participante</p>
+    </div>
+    <div class="roster-names">
+      <span>Obed Emmanuel</span>
+      <span>Brisa Karime</span>
+      <span>Giovanni Alberto</span>
+    </div>
+  </section>
+  <section id="huerto" class="section">
+    <div class="section-heading"><div><p class="eyebrow">VISTA GENERAL</p><h2>Estado del huerto</h2><p class="muted">Tablero público de las macetas de los grupos.</p></div><button id="public-refresh" class="secondary">↻ Actualizar</button></div>
+    <div class="filters">
+      <label>Grupo<select id="filter-group"><option value="">Todos los grupos</option></select></label>
+      <label>Ciclo escolar<select id="filter-cycle"><option value="">Todos los ciclos</option></select></label>
+      <span id="public-count" class="count-chip">Cargando…</span>
+    </div>
+    <p id="public-message" class="message" role="status"></p>
+    <div class="table-wrap"><table><thead><tr><th>ID maceta</th><th>Grupo / equipo</th><th>Planta</th><th>Especie</th><th>Siembra</th><th>Estado</th><th>Altura reciente</th><th>Cosecha</th></tr></thead><tbody id="public-table"><tr><td colspan="8">Cargando cultivos…</td></tr></tbody></table></div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+  
+</body></html>
+```
+

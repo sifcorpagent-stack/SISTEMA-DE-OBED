@@ -336,9 +336,9 @@ try {
             out(['ok' => false, 'error' => 'Selecciona un equipo y una especie válidos.'], 422);
         }
 
-        // El ID se calcula dentro de una transacción y con bloqueo para evitar duplicados.
         $pdo->beginTransaction();
         $pdo->exec('LOCK TABLE cultivos IN EXCLUSIVE MODE');
+
         $nextId = (int)$pdo->query(
             'SELECT COALESCE(MAX(id_cultivo), 0) + 1 FROM cultivos'
         )->fetchColumn();
@@ -392,7 +392,20 @@ try {
              ORDER BY c.id_cultivo"
         );
         $q->execute(['id' => $teamId]);
-        out(['ok' => true, 'cultivos' => $q->fetchAll()]);
+        $crops = $q->fetchAll();
+
+        $speciesQuery = $pdo->query(
+            'SELECT id_especie, nombre_especie, dias_cosecha_aprox, notas_cuidado
+             FROM especies
+             ORDER BY id_especie'
+        );
+        $species = $speciesQuery->fetchAll();
+
+        out([
+            'ok' => true,
+            'cultivos' => $crops,
+            'especies' => $species
+        ]);
     }
 
     if ($action === 'update_plant') {
@@ -534,4 +547,3 @@ try {
         'error' => 'Error interno. Revisa los logs de Render y la estructura de la base de datos.'
     ], 500);
 }
-

@@ -510,7 +510,6 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
 @keyframes gtCropFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @media(max-width:560px){.species-card{grid-template-columns:1fr}.species-art-wrap{min-height:105px}.species-art{height:94px}}
 
-.delete-crop{display:block;width:100%;margin-top:16px;padding:11px 14px;border:1px solid #a63b3b;border-radius:9px;background:#481a1a;color:#ffdede;font-weight:700;cursor:pointer}.delete-crop:hover{background:#682222}.delete-crop:disabled{opacity:.6;cursor:wait}
 </style>
 </head>
 
@@ -658,8 +657,10 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
       <h2><svg class="gt-mini-icon gt-heading-icon" viewBox="0 0 24 24"><use href="#gt-sprout"></use></svg>Identidad y siembra</h2>
 
       <label>
-        Cultivo
-        <select name="id_cultivo" class="plant-select" required></select>
+        Especie de cultivo
+        <select name="id_especie" class="species-select" required>
+          <option value="">Cargando Maíz, Frijol y catálogo…</option>
+        </select>
       </label>
 
       <label>
@@ -672,7 +673,7 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
         <input name="fecha_siembra" type="date">
       </label>
 
-      <button class="primary">Guardar datos</button>
+      <button class="primary">Registrar cultivo</button>
       <p class="message"></p>
 
     </form>
@@ -734,14 +735,6 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
           <option>Limpieza</option>
           <option>Otro</option>
           <option>Cosecha</option>
-        </select>
-      </label>
-
-      <label id="harvest-state-field" hidden>
-        Estado de cosecha
-        <select name="estado_cosecha">
-          <option value="Cosechado">Cosechado</option>
-          <option value="Aún no cosechado">Aún no cosechado</option>
         </select>
       </label>
 

@@ -1,22 +1,449 @@
-
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Administración docente | Sistema de Cultivos OBJ</title>
-  <link rel="stylesheet" href="estilos.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090e17">
+<title>Administración docente | Sistema de Cultivos OBJ</title>
+<link rel="stylesheet" href="estilos.css">
+
+<style id="greentrack-admin-style">
+:root{
+  --gt-bg:#050b08;
+  --gt-green:#25cf58;
+  --gt-lime:#8af08d;
+  --gt-text:#f3fff4;
+  --gt-muted:#b6cabb;
+  --gt-line:rgba(112,226,131,.24);
+  --gt-shadow:0 22px 58px rgba(0,0,0,.42);
+  --gt-photo:url('greentrack_field.jpg');
+}
+html{scroll-behavior:smooth;background:var(--gt-bg)}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--gt-text)!important;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(32,105,53,.2),transparent 36%),
+    radial-gradient(ellipse at 90% 24%,rgba(26,91,47,.13),transparent 33%),
+    var(--gt-bg)!important;
+  font-family:Inter,'Segoe UI',Arial,sans-serif!important;
+  overflow-x:hidden;
+}
+body:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.12;
+  background-image:
+    linear-gradient(rgba(134,221,146,.08) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(134,221,146,.08) 1px,transparent 1px);
+  background-size:44px 44px;
+}
+.gt-svg-sprite{position:absolute;width:0;height:0;overflow:hidden}
+.gt-logo-svg{
+  width:37px;
+  height:37px;
+  overflow:visible;
+  filter:drop-shadow(0 2px 2px rgba(0,35,12,.6));
+}
+.topbar{
+  position:sticky!important;
+  top:0;
+  z-index:50;
+  min-height:76px;
+  padding:12px max(4vw,20px)!important;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  background:rgba(3,10,7,.93)!important;
+  border-bottom:1px solid var(--gt-line)!important;
+  box-shadow:0 10px 34px rgba(0,0,0,.28)!important;
+  backdrop-filter:blur(18px)!important;
+}
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  color:#f5fff6!important;
+  font-size:1.15rem;
+  font-weight:800!important;
+  letter-spacing:-.04em!important;
+  text-decoration:none!important;
+  transition:color .25s ease,transform .25s ease;
+}
+.brand:hover{color:var(--gt-lime)!important;transform:translateY(-1px)}
+.brand-icon{
+  display:inline-grid!important;
+  place-items:center;
+  flex:0 0 46px;
+  width:46px;
+  height:46px;
+  padding:4px;
+  border-radius:14px!important;
+  background:radial-gradient(circle at 28% 18%,#b9ffad,#35bd59 48%,#075c2c 100%)!important;
+  border:1px solid rgba(205,255,196,.6);
+  box-shadow:inset 0 2px 5px #efffec55,0 0 28px rgba(37,207,88,.32)!important;
+  animation:gtLeaf 5s ease-in-out infinite;
+}
+.container{width:min(1320px,93%)!important;margin:32px auto!important}
+.eyebrow{
+  color:#86ec91!important;
+  font-size:.72rem;
+  font-weight:800!important;
+  letter-spacing:.19em!important;
+  margin-bottom:12px;
+}
+.muted{color:var(--gt-muted)!important}
+
+.page-intro{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:195px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:clamp(30px,5vw,54px)!important;
+  border:1px solid rgba(135,232,145,.28)!important;
+  border-radius:22px!important;
+  background-image:
+    linear-gradient(90deg,rgba(2,12,7,.95),rgba(3,14,8,.63)),
+    var(--gt-photo)!important;
+  background-position:center 50%!important;
+  background-size:cover!important;
+  box-shadow:0 30px 80px rgba(0,0,0,.42)!important;
+  animation:gtHeroIn .9s ease both;
+}
+.page-intro:after{
+  content:"";
+  position:absolute;
+  right:-30px;
+  bottom:-75px;
+  width:250px;
+  height:250px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(93,226,115,.18),rgba(30,149,63,.05) 48%,transparent 72%);
+  pointer-events:none;
+  animation:gtGlow 8s ease-in-out infinite alternate;
+}
+.page-intro h1{
+  position:relative;
+  z-index:1;
+  margin:0 0 12px;
+  color:#fff!important;
+  font-size:clamp(2.3rem,5vw,4rem);
+  line-height:1.05;
+  letter-spacing:-.04em;
+  text-shadow:0 4px 24px #0008;
+}
+.page-intro .muted{color:#d1e4d4!important}
+
+.login-card{
+  position:relative;
+  max-width:560px;
+  margin:26px auto!important;
+  padding:clamp(25px,4vw,36px)!important;
+  background:rgba(3,13,8,.91)!important;
+  border:1px solid rgba(130,226,142,.35)!important;
+  border-radius:20px!important;
+  color:#f4fff5!important;
+  box-shadow:0 24px 65px rgba(0,0,0,.58)!important;
+  backdrop-filter:blur(18px)!important;
+  animation:gtRise .9s .2s both;
+}
+.login-card:before{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  top:0;
+  height:3px;
+  border-radius:20px 20px 0 0;
+  background:linear-gradient(90deg,#16b94c,#8cf17b);
+}
+.login-card h2{color:#fff!important;font-size:1.8rem!important}
+.login-card label{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  color:#d8e9da!important;
+  font-size:.9rem;
+  font-weight:600;
+}
+.login-card input{
+  width:100%;
+  box-sizing:border-box;
+  padding:14px 15px!important;
+  border-radius:10px!important;
+  border:1px solid #34583c!important;
+  background:#08150d!important;
+  color:#f5fff6!important;
+  font:inherit!important;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.login-card input:focus{
+  border-color:#69e77c!important;
+  box-shadow:0 0 0 3px rgba(105,231,124,.18)!important;
+  background:#0b1c10!important;
+}
+
+.section-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  margin:24px 0;
+}
+.section-heading h2{color:#f4fff5!important}
+.forms-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:22px!important;
+  align-items:stretch;
+}
+.form-card{
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+  padding:26px!important;
+  background:linear-gradient(145deg,rgba(13,29,17,.98),rgba(5,14,8,.98))!important;
+  border:1px solid var(--gt-line)!important;
+  border-top:2px solid #32c75a!important;
+  border-radius:17px!important;
+  color:#effff1!important;
+  box-shadow:var(--gt-shadow)!important;
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease!important;
+}
+.form-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(99,225,120,.55)!important;
+  box-shadow:0 24px 60px rgba(0,0,0,.5)!important;
+}
+.form-card h2{color:#f4fff5!important;font-size:1.25rem}
+.form-card label{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  color:#d5e7d8!important;
+  font-size:.9rem;
+  font-weight:600;
+}
+.form-card input,.form-card select,.form-card textarea{
+  width:100%;
+  box-sizing:border-box;
+  background:#08150c!important;
+  color:#effff1!important;
+  border:1px solid #31583a!important;
+  border-radius:9px!important;
+  padding:12px 13px!important;
+  font:inherit!important;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.form-card input:focus,.form-card select:focus,.form-card textarea:focus{
+  border-color:#69e77c!important;
+  box-shadow:0 0 0 3px rgba(105,231,124,.16)!important;
+}
+.form-card textarea{resize:vertical}
+.form-card option{background:#0b1a10;color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+
+.primary,.ghost{
+  border-radius:10px!important;
+  padding:12px 18px;
+  font:700 .9rem Inter,'Segoe UI',Arial,sans-serif!important;
+  cursor:pointer;
+  transition:transform .22s ease,box-shadow .22s ease,filter .22s ease,background .22s ease;
+}
+.primary{
+  background:linear-gradient(110deg,#13a947,#65e76e)!important;
+  color:#041208!important;
+  border:0!important;
+  box-shadow:0 9px 25px rgba(26,193,76,.22)!important;
+}
+.primary:hover{
+  filter:brightness(1.08);
+  transform:translateY(-3px);
+  box-shadow:0 13px 30px rgba(26,193,76,.34)!important;
+}
+.ghost{
+  background:rgba(17,57,29,.86)!important;
+  color:#bdf4c1!important;
+  border:1px solid #347744!important;
+}
+.ghost:hover{
+  background:#1a542b!important;
+  transform:translateY(-2px);
+  box-shadow:0 8px 22px rgba(28,189,75,.18)!important;
+}
+.gt-auto-id{
+  margin:2px 0 4px;
+  padding:13px 15px;
+  border:1px dashed #42834d;
+  border-radius:10px;
+  background:rgba(17,65,29,.42);
+  color:#baf0c0!important;
+  font-size:.92rem;
+  line-height:1.5;
+}
+.section{
+  margin:25px 0!important;
+  padding:30px!important;
+  background:linear-gradient(145deg,rgba(9,23,14,.97),rgba(4,12,7,.98))!important;
+  border:1px solid var(--gt-line)!important;
+  border-radius:19px!important;
+  color:#effff1!important;
+  box-shadow:var(--gt-shadow)!important;
+}
+.section h2{color:#f4fff5!important}
+.simple-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px!important;
+}
+.simple-list article{
+  padding:20px;
+  background:linear-gradient(145deg,#102417,#08150c)!important;
+  border:1px solid #2c5535!important;
+  border-radius:13px!important;
+  color:#eaf7ec!important;
+  transition:transform .22s ease,box-shadow .22s ease!important;
+}
+.simple-list article:hover{
+  transform:translateY(-4px);
+  box-shadow:0 16px 35px #0005!important;
+}
+.simple-list article b{color:#91ed99!important}
+.simple-list article p,.simple-list article small{color:#b9cdbb!important}
+.table-wrap{
+  overflow-x:auto;
+  background:#07120b!important;
+  border:1px solid #294a32!important;
+  border-radius:13px!important;
+}
+table{width:100%;min-width:650px;border-collapse:collapse}
+th{
+  padding:13px 14px;
+  text-align:left;
+  background:#153c21!important;
+  color:#aaf0ad!important;
+  font-size:.82rem;
+}
+td{
+  padding:13px 14px;
+  color:#e5f0e6!important;
+  border-bottom:1px solid #203b28!important;
+  font-size:.9rem;
+}
+tbody tr{transition:background .18s ease}
+tbody tr:hover,tbody tr:hover td{background:#102819!important}
+.message{margin:12px 0;color:#c9dbcb!important}
+.message.success{color:#82ed93!important}
+.message.error{color:#ffaaaa!important}
+.hidden{display:none!important}
+
+@keyframes gtHeroIn{
+  from{opacity:0;transform:translateY(16px) scale(.992)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes gtRise{
+  from{opacity:0;transform:translateY(22px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes gtGlow{
+  from{opacity:.55;transform:translateX(-2%)}
+  to{opacity:1;transform:translateX(2%)}
+}
+@keyframes gtLeaf{
+  0%,100%{transform:rotate(0)}
+  50%{transform:rotate(-5deg)}
+}
+.gt-reveal{
+  opacity:0;
+  transform:translateY(24px);
+  transition:opacity .75s ease,transform .75s cubic-bezier(.2,.7,.2,1);
+}
+.gt-reveal.gt-visible{opacity:1;transform:translateY(0)}
+.gt-reveal:nth-child(2){transition-delay:.08s}
+.gt-reveal:nth-child(3){transition-delay:.15s}
+.gt-reveal:nth-child(4){transition-delay:.22s}
+
+@media(max-width:900px){
+  .forms-grid{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+  .topbar{align-items:flex-start;flex-direction:column}
+  .container{width:94%!important;margin:20px auto!important}
+  .page-intro{padding:28px 22px!important}
+  .section{padding:20px 15px!important}
+  .section-heading{align-items:flex-start;flex-direction:column}
+  .two{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
+  .gt-reveal{opacity:1!important;transform:none!important}
+}
+</style>
 </head>
 
 <body data-page="admin">
 
+<!-- Logotipo SVG GreenTrack -->
+<svg class="gt-svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gt-leaf-main" x1="12%" y1="8%" x2="88%" y2="94%">
+      <stop offset="0" stop-color="#d9ffd0"/>
+      <stop offset=".28" stop-color="#72e77a"/>
+      <stop offset=".66" stop-color="#1ca84a"/>
+      <stop offset="1" stop-color="#075b2d"/>
+    </linearGradient>
+    <linearGradient id="gt-leaf-light" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0ffe5"/>
+      <stop offset=".45" stop-color="#9af58e"/>
+      <stop offset="1" stop-color="#239d4a"/>
+    </linearGradient>
+    <linearGradient id="gt-stem" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0b6a32"/>
+      <stop offset=".5" stop-color="#a6f18a"/>
+      <stop offset="1" stop-color="#126a31"/>
+    </linearGradient>
+  </defs>
+
+  <symbol id="gt-logo-realista" viewBox="0 0 96 96">
+    <path d="M48 83 C48 65 47 48 49 28" fill="none" stroke="url(#gt-stem)" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M47 61 C30 62 16 51 13 31 C31 26 47 35 49 51 C50 56 49 59 47 61Z" fill="url(#gt-leaf-main)" stroke="#baffb3" stroke-opacity=".48" stroke-width="1.4"/>
+    <path d="M49 48 C48 25 63 10 86 11 C87 34 75 52 57 56 C53 55 50 52 49 48Z" fill="url(#gt-leaf-light)" stroke="#ddffd0" stroke-opacity=".62" stroke-width="1.4"/>
+    <path d="M48 78 C34 72 28 65 28 55 C43 56 50 64 50 75Z" fill="url(#gt-leaf-main)" stroke="#a2f29b" stroke-opacity=".5" stroke-width="1.2"/>
+    <path d="M19 34 C29 42 36 49 45 57 M82 17 C69 27 59 37 51 48 M30 58 C38 63 43 69 48 77" fill="none" stroke="#e6ffdf" stroke-opacity=".78" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M27 41 L35 43 M35 49 L41 51 M66 31 L72 24 M59 40 L66 35" fill="none" stroke="#ecffe8" stroke-opacity=".46" stroke-width="1.15" stroke-linecap="round"/>
+    <path d="M47 83 C43 85 39 87 34 88 M49 83 C54 85 59 87 64 88" fill="none" stroke="#7fe18a" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M27 30 C33 29 40 32 44 37" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
 <header class="topbar">
   <a class="brand" href="index.html">
-    <span class="brand-icon">🌴</span>
+    <span class="brand-icon" aria-hidden="true">
+      <svg class="gt-logo-svg" viewBox="0 0 96 96">
+        <use href="#gt-logo-realista"></use>
+      </svg>
+    </span>
     OBG SISTEMA DE MONITOREO DE CULTIVOS
   </a>
   <nav>
-    <a href="index.html">Volver al MENU ANTERIOR..</a>
+    <a href="index.html">Volver al menú anterior</a>
   </nav>
 </header>
 
@@ -25,17 +452,21 @@
   <section class="page-intro">
     <p class="eyebrow">GESTIÓN Y ESCALABILIDAD</p>
     <h1>Administración docente</h1>
-    <p class="muted">este modulo esta hecho para monitorear alos estudiantes y asi.</p>
+    <p class="muted">
+      Módulo de gestión para supervisar los equipos, las especies y los cultivos registrados.
+    </p>
   </section>
 
   <section id="admin-login-card" class="login-card admin-login">
     <h2>Acceso docente</h2>
+
     <form id="teacher-login">
       <label>
         Clave docente
         <input name="password" type="password" required autocomplete="current-password">
       </label>
-      <button class="primary">Entrar a administración</button>
+
+      <button class="primary" type="submit">Entrar a administración</button>
       <p class="message"></p>
     </form>
   </section>
@@ -70,7 +501,7 @@
           <textarea name="notas_cuidado" rows="3"></textarea>
         </label>
 
-        <button class="primary">Agregar especie</button>
+        <button class="primary" type="submit">Agregar especie</button>
         <p class="message"></p>
       </form>
 
@@ -109,15 +540,15 @@
           <input name="clave_acceso" required minlength="6">
         </label>
 
-        <button class="primary">Crear equipo</button>
+        <button class="primary" type="submit">Crear equipo</button>
         <p class="message"></p>
       </form>
 
       <form id="crop-form" class="form-card">
         <h2>Asignar nueva maceta</h2>
 
-        <p class="muted">
-          El ID del cultivo será generado automáticamente por el sistema.
+        <p class="gt-auto-id">
+          El ID de la maceta se genera automáticamente al guardarla.
         </p>
 
         <label>
@@ -140,7 +571,7 @@
           <input name="fecha_siembra" type="date">
         </label>
 
-        <button class="primary">Asignar maceta</button>
+        <button class="primary" type="submit">Asignar maceta</button>
         <p class="message"></p>
       </form>
 
@@ -171,10 +602,70 @@
     </section>
 
   </section>
-
 </main>
 
 <script src="app.js"></script>
+
+<script id="greentrack-motion">
+(() => {
+  const reduceMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const selectors = '.page-intro, .admin-login, .section, .forms-grid';
+
+  let observer = null;
+
+  const addReveal = (node) => {
+    if (!node || node.classList.contains('gt-reveal')) return;
+
+    node.classList.add('gt-reveal');
+
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+      node.classList.add('gt-visible');
+    } else {
+      observer.observe(node);
+    }
+  };
+
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('gt-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.12,
+      rootMargin: '0px 0px -35px 0px'
+    });
+  }
+
+  document.querySelectorAll(selectors).forEach(addReveal);
+
+  if (!reduceMotion && 'MutationObserver' in window) {
+    const dynamicObserver = new MutationObserver((records) => {
+      records.forEach((record) => {
+        record.addedNodes.forEach((node) => {
+          if (!(node instanceof Element)) return;
+
+          if (node.matches('#species-list article, #teams-list tr')) {
+            addReveal(node);
+          }
+
+          node.querySelectorAll?.('#species-list article, #teams-list tr')
+            .forEach(addReveal);
+        });
+      });
+    });
+
+    dynamicObserver.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+  }
+})();
+</script>
 
 </body>
 </html>

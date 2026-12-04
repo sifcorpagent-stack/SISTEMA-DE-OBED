@@ -386,6 +386,7 @@ tr:hover td {
     font-size: 13px;
   }
 }
+
 </style>
 
 <style id="greentrack-visual-layer">
@@ -407,6 +408,7 @@ h1,h2,h3{color:#f5fff6}.gt-svg-sprite{position:absolute;width:0;height:0;overflo
 .container{width:min(1320px,93%)!important}
 .eyebrow{color:#86ec91!important;letter-spacing:.19em!important;font-weight:800!important}
 .muted{color:var(--gt-muted)!important}
+/* Home hero: real field photo, cinematic contrast, layered glow. */
 .hero{position:relative;isolation:isolate;min-height:590px;margin:26px auto 28px;padding:clamp(34px,5vw,72px)!important;gap:clamp(25px,4vw,58px)!important;grid-template-columns:minmax(0,1.08fr) minmax(300px,.76fr)!important;align-items:center!important;overflow:hidden;border:1px solid rgba(135,232,145,.28)!important;border-radius:24px!important;background-image:linear-gradient(90deg,rgba(2,10,6,.93) 0%,rgba(2,10,6,.79) 43%,rgba(2,10,6,.38) 100%),linear-gradient(0deg,rgba(2,9,5,.50),transparent 60%),var(--gt-photo)!important;background-size:cover!important;background-position:center 54%!important;box-shadow:0 30px 90px rgba(0,0,0,.5)!important;animation:gtHeroIn .9s cubic-bezier(.2,.8,.2,1) both}
 .hero:before{content:"";position:absolute;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 73% 28%,rgba(97,231,120,.22),transparent 42%);animation:gtGlow 8s ease-in-out infinite alternate}
 .hero:after{content:"";position:absolute;right:3%;top:8%;z-index:0;width:clamp(150px,24vw,310px);height:clamp(150px,24vw,310px);border-radius:50%;background:radial-gradient(circle,rgba(96,230,116,.15),rgba(35,180,73,.05) 42%,transparent 72%);filter:blur(2px);pointer-events:none;animation:gtGlow 8s ease-in-out infinite alternate}
@@ -422,6 +424,7 @@ h1,h2,h3{color:#f5fff6}.gt-svg-sprite{position:absolute;width:0;height:0;overflo
 .login-card small{color:#b9cbbb!important}
 .brand-mark{display:grid;place-items:center;width:64px;height:64px;margin-bottom:17px;border-radius:18px;background:radial-gradient(circle at 30% 20%,#1c6533,#071b0d 72%);border:1px solid #4d9b58;box-shadow:inset 0 2px 8px #b5ffc222,0 0 25px #1ab64a20}.gt-brand-mark-svg{width:51px;height:51px;filter:drop-shadow(0 2px 4px #031006)}
 .brand-mark:before{content:none}
+/* Shared glass panels and controls. */
 .project-roster,.section,.form-card,.history-card,.stat,.plant-card,.page-intro{border:1px solid var(--gt-line)!important;box-shadow:var(--gt-shadow)!important}
 .project-roster{background:linear-gradient(115deg,rgba(8,24,13,.94),rgba(10,31,17,.90))!important;border-radius:18px!important;backdrop-filter:blur(12px);animation:gtRise .8s .25s both}
 .roster-title{color:#f5fff6!important}.roster-sub{color:#b7cbb9!important}
@@ -442,6 +445,7 @@ h1,h2,h3{color:#f5fff6}.gt-svg-sprite{position:absolute;width:0;height:0;overflo
 .table-wrap{background:#07120b!important;border:1px solid #294a32!important;border-radius:13px!important;box-shadow:none!important;overflow-x:auto}
 table{min-width:700px}th{background:#153c21!important;color:#aaf0ad!important}td{color:#e5f0e6!important;border-color:#203b28!important}tbody tr{transition:background .18s ease}tbody tr:hover,tbody tr:hover td{background:#102819!important}
 .message{color:#c9dbcb!important}.message.success{color:#82ed93!important}.message.error{color:#ffaaaa!important}
+/* Admin page visual layer. */
 .page-intro{position:relative;isolation:isolate;overflow:hidden;border-radius:20px!important;padding:clamp(30px,5vw,54px)!important;background-image:linear-gradient(90deg,rgba(2,12,7,.95),rgba(3,14,8,.70)),var(--gt-photo)!important;background-position:center 50%!important;background-size:cover!important;color:#eef9ef!important}
 .page-intro:after{content:""!important;position:absolute;right:-24px!important;bottom:-65px!important;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(93,226,115,.17),rgba(30,149,63,.06) 48%,transparent 72%);opacity:1!important;pointer-events:none;animation:gtGlow 8s ease-in-out infinite alternate}
 .page-intro h1{color:#fff!important;font-size:clamp(2.4rem,5vw,4rem)!important;text-shadow:0 4px 24px #0008}
@@ -460,6 +464,7 @@ table{min-width:700px}th{background:#153c21!important;color:#aaf0ad!important}td
 .simple-list article{background:linear-gradient(145deg,#102417,#08150c)!important;border:1px solid #2c5535!important;border-radius:13px!important;color:#eaf7ec!important;transition:transform .22s ease,box-shadow .22s ease!important}
 .simple-list article:hover{transform:translateY(-4px);box-shadow:0 16px 35px #0005!important}
 .simple-list article b{color:#91ed99!important}.simple-list article p,.simple-list article small{color:#b9cdbb!important}
+/* Team dashboard. */
 body[data-page="team"] .page-intro{background-image:linear-gradient(90deg,rgba(2,12,7,.94),rgba(3,14,8,.70)),var(--gt-photo)!important;min-height:205px;display:flex;flex-direction:column;justify-content:center}
 body[data-page="team"] .stats{gap:18px}
 body[data-page="team"] .stat{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(14,37,20,.98),rgba(6,16,9,.98))!important;border:1px solid #285536!important;border-left:4px solid #2dcc5b!important;border-radius:16px!important;transition:transform .25s ease,box-shadow .25s ease!important}
@@ -474,6 +479,7 @@ body[data-page="team"] .plant-card p{color:#cadbcd!important;margin:8px 0!import
 body[data-page="team"] .plant-card p b{color:#f0fff1!important}
 body[data-page="team"] .empty{background:#0a1a10!important;color:#b4c8b7!important;border:1px dashed #31583a!important;border-radius:12px!important}
 body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8c3!important;border-top:1px solid #285035!important}
+/* Polished focus, hover, entry, and scroll animations. */
 @keyframes gtHeroIn{from{opacity:0;transform:translateY(16px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes gtRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 @keyframes gtFloat{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-13px) rotate(5deg)}}
@@ -488,6 +494,7 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
 @media(max-width:560px){.container{width:94%!important}.hero{margin:16px auto 20px!important;padding:32px 20px!important;border-radius:16px!important}.hero h1{font-size:clamp(2.5rem,12vw,4rem)!important}.topbar{align-items:flex-start!important;flex-direction:column}.project-roster{padding:20px!important}.section,#huerto{padding:20px 15px!important}.filters{align-items:stretch!important;flex-direction:column}.filters label{max-width:none!important}.section-heading{align-items:flex-start!important;flex-direction:column}.two{grid-template-columns:1fr!important}.page-intro h1{font-size:2.3rem!important}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.gt-reveal{opacity:1!important;transform:none!important}}
 
+/* Catálogo de especies: visible aunque todavía no existan macetas asignadas. */
 .species-section{position:relative;overflow:hidden}
 .species-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
 .species-card{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;gap:18px;padding:18px;background:linear-gradient(145deg,rgba(16,39,22,.98),rgba(6,17,9,.98));border:1px solid rgba(112,226,131,.27);border-radius:16px;box-shadow:0 16px 38px rgba(0,0,0,.25);transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;animation:gtRise .65s both}
@@ -502,13 +509,14 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
 .species-copy small{color:#8fe99b;font-size:.77rem;font-weight:700}
 @keyframes gtCropFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @media(max-width:560px){.species-card{grid-template-columns:1fr}.species-art-wrap{min-height:105px}.species-art{height:94px}}
+.delete-crop{display:block;width:100%;margin-top:16px;padding:11px 14px;border:1px solid #a63b3b;border-radius:9px;background:#481a1a;color:#ffdede;font-weight:700;cursor:pointer}.delete-crop:hover{background:#682222}.delete-crop:disabled{opacity:.6;cursor:wait}
 
-#harvest-status-wrap[hidden]{display:none!important;}
 </style>
 </head>
 
 <body data-page="team">
 
+<!-- Iconografía GreenTrack: SVG vectorial detallado, sin emojis ni librerías externas. -->
 <svg class="gt-svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
   <defs>
     <linearGradient id="gt-leaf-main" x1="12%" y1="8%" x2="88%" y2="94%">
@@ -533,7 +541,6 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
       <stop offset="1" stop-color="#b67917"/>
     </linearGradient>
   </defs>
-
   <symbol id="gt-logo-realista" viewBox="0 0 96 96">
     <path d="M48 83 C48 65 47 48 49 28" fill="none" stroke="url(#gt-stem)" stroke-width="5.5" stroke-linecap="round"/>
     <path d="M47 61 C30 62 16 51 13 31 C31 26 47 35 49 51 C50 56 49 59 47 61Z" fill="url(#gt-leaf-main)" stroke="#baffb3" stroke-opacity=".48" stroke-width="1.4"/>
@@ -544,7 +551,6 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
     <path d="M47 83 C43 85 39 87 34 88 M49 83 C54 85 59 87 64 88" fill="none" stroke="#7fe18a" stroke-width="2.2" stroke-linecap="round"/>
     <path d="M27 30 C33 29 40 32 44 37" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
   </symbol>
-
   <symbol id="gt-sprout" viewBox="0 0 24 24">
     <path d="M12 21V11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
     <path d="M11.8 12C6.2 12 3.2 8.9 3.2 4.1 8.8 3.5 12.3 6.2 12.6 10.2 12.6 11 12.4 11.6 11.8 12Z" fill="url(#gt-leaf-main)" stroke="currentColor" stroke-opacity=".35" stroke-width=".6"/>
@@ -552,7 +558,6 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
     <path d="M5.5 6.1L10.8 10.8M19.2 4.2L13 10.1" fill="none" stroke="#f1fff0" stroke-opacity=".8" stroke-width=".8" stroke-linecap="round"/>
     <path d="M6 21H18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
   </symbol>
-
   <symbol id="gt-chart" viewBox="0 0 24 24">
     <path d="M3 20.5H21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
     <rect x="5" y="12" width="3.4" height="7" rx=".8" fill="currentColor" opacity=".65"/>
@@ -560,27 +565,21 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
     <rect x="15.6" y="4" width="3.4" height="15" rx=".8" fill="currentColor"/>
     <path d="M4.5 9.3L9 6.8 13 7.7 19.4 2.8M16.1 2.8H19.5V6.2" fill="none" stroke="#b9ffc0" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
   </symbol>
-
   <symbol id="gt-corn" viewBox="0 0 24 24">
     <path d="M8 4.5C8 2.9 9.8 2 12 2s4 1 4 2.5v11.3c0 3-1.8 5-4 5s-4-2-4-5Z" fill="url(#gt-corn)" stroke="#e4b83e" stroke-width=".8"/>
     <path d="M10 5v12M12 4v14M14 5v12" stroke="#fff2a4" stroke-width=".75" stroke-linecap="round"/>
     <path d="M8 13C4.7 14.2 4.2 18.2 5.5 21c2.1-1.1 3.2-3.7 3.5-6M16 13c3.3 1.2 3.8 5.2 2.5 8-2.1-1.1-3.2-3.7-3.5-6" fill="#35aa52" stroke="#a4f1a0" stroke-width=".8"/>
   </symbol>
-
   <symbol id="gt-water" viewBox="0 0 24 24">
     <path d="M12 2.2C9.5 6 5.1 10.5 5.1 14.5a6.9 6.9 0 0 0 13.8 0C18.9 10.5 14.5 6 12 2.2Z" fill="url(#gt-leaf-light)" stroke="currentColor" stroke-width=".9"/>
     <path d="M8.2 14.7c0 2.1 1.2 3.7 3 4.2" fill="none" stroke="#fff" stroke-opacity=".78" stroke-width="1.4" stroke-linecap="round"/>
   </symbol>
 </svg>
 
+
 <header class="topbar">
   <a class="brand" href="index.html">
-    <span class="brand-icon" aria-hidden="true">
-      <svg class="gt-logo-svg" viewBox="0 0 96 96">
-        <use href="#gt-logo-realista"></use>
-      </svg>
-    </span>
-    GreenTrack
+    <span class="brand-icon" aria-hidden="true"><svg class="gt-logo-svg" viewBox="0 0 96 96"><use href="#gt-logo-realista"></use></svg></span> GreenTrack
   </a>
 
   <div class="top-actions">
@@ -604,32 +603,17 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
   <section class="stats">
 
     <article class="stat">
-      <span>
-        <svg class="gt-mini-icon" viewBox="0 0 24 24">
-          <use href="#gt-sprout"></use>
-        </svg>
-        Mis cultivos
-      </span>
+      <span><svg class="gt-mini-icon" viewBox="0 0 24 24"><use href="#gt-sprout"></use></svg>Mis cultivos</span>
       <strong id="total-cultivos">—</strong>
     </article>
 
     <article class="stat">
-      <span>
-        <svg class="gt-mini-icon" viewBox="0 0 24 24">
-          <use href="#gt-chart"></use>
-        </svg>
-        En seguimiento
-      </span>
+      <span><svg class="gt-mini-icon" viewBox="0 0 24 24"><use href="#gt-chart"></use></svg>En seguimiento</span>
       <strong id="en-crecimiento">—</strong>
     </article>
 
     <article class="stat">
-      <span>
-        <svg class="gt-mini-icon" viewBox="0 0 24 24">
-          <use href="#gt-corn"></use>
-        </svg>
-        Cosechados
-      </span>
+      <span><svg class="gt-mini-icon" viewBox="0 0 24 24"><use href="#gt-corn"></use></svg>Cosechados</span>
       <strong id="cosechados">—</strong>
     </article>
 
@@ -658,12 +642,7 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
 
     <form id="plant-form" class="form-card">
 
-      <h2>
-        <svg class="gt-mini-icon gt-heading-icon" viewBox="0 0 24 24">
-          <use href="#gt-sprout"></use>
-        </svg>
-        Identidad y siembra
-      </h2>
+      <h2><svg class="gt-mini-icon gt-heading-icon" viewBox="0 0 24 24"><use href="#gt-sprout"></use></svg>Identidad y siembra</h2>
 
       <label>
         Cultivo
@@ -687,12 +666,7 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
 
     <form id="growth-form" class="form-card">
 
-      <h2>
-        <svg class="gt-mini-icon gt-heading-icon" viewBox="0 0 24 24">
-          <use href="#gt-chart"></use>
-        </svg>
-        Bitácora de crecimiento
-      </h2>
+      <h2><svg class="gt-mini-icon gt-heading-icon" viewBox="0 0 24 24"><use href="#gt-chart"></use></svg>Bitácora de crecimiento</h2>
 
       <label>
         Cultivo
@@ -730,12 +704,7 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
 
     <form id="care-form" class="form-card">
 
-      <h2>
-        <svg class="gt-mini-icon gt-heading-icon" viewBox="0 0 24 24">
-          <use href="#gt-water"></use>
-        </svg>
-        Cuidados agrícolas
-      </h2>
+      <h2><svg class="gt-mini-icon gt-heading-icon" viewBox="0 0 24 24"><use href="#gt-water"></use></svg>Cuidados agrícolas</h2>
 
       <label>
         Cultivo
@@ -755,16 +724,13 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
         </select>
       </label>
 
-      <div id="harvest-status-wrap" hidden>
-        <label>
-          Estado de cosecha
-          <select name="estado_cosecha">
-            <option value="">Selecciona el estado...</option>
-            <option value="Cosechado">Cosechado</option>
-            <option value="Aún no cosechado">Aún no cosechado</option>
-          </select>
-        </label>
-      </div>
+      <label id="harvest-state-field" hidden>
+        Estado de cosecha
+        <select name="estado_cosecha">
+          <option value="Cosechado">Cosechado</option>
+          <option value="Aún no cosechado">Aún no cosechado</option>
+        </select>
+      </label>
 
       <label>
         Fecha
@@ -786,6 +752,7 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
   <section class="section history-card">
 
     <div class="section-heading">
+
       <div>
         <p class="eyebrow">SEGUIMIENTO</p>
         <h2>Historial por planta</h2>
@@ -795,6 +762,7 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
         Cultivo
         <select id="history-crop" class="plant-select"></select>
       </label>
+
     </div>
 
     <div id="history" class="table-wrap">
@@ -811,25 +779,18 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
 
 <script src="app.js"></script>
 
+
 <script id="greentrack-motion">
 (() => {
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const selectors = '.hero, .project-roster, #huerto, .page-intro, .stats, .section, .forms-grid, .history-card, .admin-login';
-
   const addReveal = (node) => {
     if (!node || node.classList.contains('gt-reveal')) return;
-
     node.classList.add('gt-reveal');
-
-    if (reduceMotion || !('IntersectionObserver' in window)) {
-      node.classList.add('gt-visible');
-    } else {
-      observer.observe(node);
-    }
+    if (reduceMotion || !('IntersectionObserver' in window)) node.classList.add('gt-visible');
+    else observer.observe(node);
   };
-
   let observer = null;
-
   if (!reduceMotion && 'IntersectionObserver' in window) {
     observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
@@ -838,33 +799,18 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
           observer.unobserve(entry.target);
         }
       });
-    }, {
-      threshold: 0.12,
-      rootMargin: '0px 0px -35px 0px'
-    });
+    }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
   }
-
   document.querySelectorAll(selectors).forEach(addReveal);
-
   if (!reduceMotion && 'MutationObserver' in window) {
     const dynamicObserver = new MutationObserver((records) => {
       records.forEach((record) => record.addedNodes.forEach((node) => {
         if (!(node instanceof Element)) return;
-
-        if (node.matches('.plant-card, #species-list article, #teams-list tr')) {
-          addReveal(node);
-        }
-
-        node.querySelectorAll?.(
-          '.plant-card, #species-list article, #teams-list tr'
-        ).forEach(addReveal);
+        if (node.matches('.plant-card, #species-list article, #teams-list tr')) addReveal(node);
+        node.querySelectorAll?.('.plant-card, #species-list article, #teams-list tr').forEach(addReveal);
       }));
     });
-
-    dynamicObserver.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
+    dynamicObserver.observe(document.body, { childList: true, subtree: true });
   }
 })();
 </script>

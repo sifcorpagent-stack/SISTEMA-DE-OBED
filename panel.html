@@ -387,6 +387,9 @@ tr:hover td {
   }
 }
 
+
+/* Campo de estado: solo se muestra cuando el tipo de cuidado es Cosecha. */
+.form-card label[hidden]{display:none!important}
 </style>
 
 <style id="greentrack-visual-layer">
@@ -738,6 +741,15 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
         </select>
       </label>
 
+      <label id="harvest-status-field" hidden>
+        Estado de cosecha
+        <select name="estado_cosecha">
+          <option value="">Selecciona el estado de cosecha</option>
+          <option value="Cosechado">Cosechado</option>
+          <option value="Aún no cosechado">Aún no cosechado</option>
+        </select>
+      </label>
+
       <label>
         Fecha
         <input name="fecha_cuidado" type="date" required>
@@ -783,7 +795,67 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
   GreenTrack · Panel privado del equipo
 </footer>
 
-<script src="app.js"></script>
+<script src="app.js?v=greentrack-species-fix-20261204"></script>
+<script>
+// Respaldo independiente: el catálogo se carga aunque el equipo aún no tenga macetas.
+(async function cargarCatalogoEspecies(){
+  const selects=[...document.querySelectorAll("select.species-select")];
+  if(!selects.length)return;
+
+  const setMessage=(message,disabled=true)=>selects.forEach(select=>{
+    select.replaceChildren(new Option(message,""));
+    select.disabled=disabled;
+  });
+
+  setMessage("Cargando especies…",true);
+
+  try{
+    const response=await fetch("api.php?action=dashboard",{
+      method:"GET",
+      credentials:"same-origin",
+      headers:{"Accept":"application/json"},
+      cache:"no-store"
+    });
+    const raw=await response.text();
+    let data;
+    try{data=JSON.parse(raw.replace(/^\uFEFF/,"").trim());}
+    catch{throw new Error("La API no devolvió JSON válido.");}
+    if(!response.ok||data.ok===false)throw new Error(data.error||`HTTP ${response.status}`);
+
+    const rawSpecies=Array.isArray(data.especies)?data.especies:[];
+    const unique=new Map();
+    rawSpecies.forEach(item=>{
+      if(!item || item.id_especie===undefined || !item.nombre_especie)return;
+      const key=String(item.nombre_especie).normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase("es");
+      if(!unique.has(key))unique.set(key,item);
+    });
+    const species=[...unique.values()];
+    if(!species.length){
+      setMessage("El catálogo no contiene especies.",true);
+      return;
+    }
+
+    selects.forEach(select=>{
+      const previous=select.value;
+      select.replaceChildren(new Option("Selecciona una especie",""));
+      species.forEach(item=>{
+        if(item && item.id_especie!==undefined && item.nombre_especie){
+          select.add(new Option(item.nombre_especie,String(item.id_especie)));
+        }
+      });
+      if(previous && [...select.options].some(option=>option.value===previous)){
+        select.value=previous;
+      }
+      select.disabled=false;
+    });
+  }catch(error){
+    console.error("No se pudo cargar el catálogo de especies:",error);
+    setMessage("No se pudo cargar el catálogo. Actualiza el panel.",true);
+    const status=document.querySelector("#team-status");
+    if(status)status.textContent=`Catálogo: ${error.message}`;
+  }
+})();
+</script>
 
 
 <script id="greentrack-motion">

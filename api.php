@@ -339,7 +339,6 @@ try {
         // El ID se calcula dentro de una transacción y con bloqueo para evitar duplicados.
         $pdo->beginTransaction();
         $pdo->exec('LOCK TABLE cultivos IN EXCLUSIVE MODE');
-
         $nextId = (int)$pdo->query(
             'SELECT COALESCE(MAX(id_cultivo), 0) + 1 FROM cultivos'
         )->fetchColumn();
@@ -373,7 +372,6 @@ try {
         $q = $pdo->prepare(
             "SELECT
                 c.id_cultivo,
-                c.id_especie,
                 c.nombre_planta,
                 c.fecha_siembra,
                 c.fecha_cosecha,
@@ -396,7 +394,7 @@ try {
         $q->execute(['id' => $teamId]);
         $crops = $q->fetchAll();
 
-        // Catálogo general: se utiliza para llenar el selector de especies.
+        // Catálogo general de especies: no son macetas asignadas.
         $speciesQuery = $pdo->query(
             'SELECT id_especie, nombre_especie, dias_cosecha_aprox, notas_cuidado
              FROM especies

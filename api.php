@@ -90,55 +90,7 @@ try {
     $q=$pdo->prepare('INSERT INTO equipos(id_equipo,ciclo_escolar,grupo,numero_equipo,integrantes,clave_acceso) VALUES(:id,:cycle,:grp,:num,:members,:key)');
     $q->execute(['id'=>$id,'cycle'=>$cycle,'grp'=>$group,'num'=>$number,'members'=>$members,'key'=>$key]);out(['ok'=>true]);
   }
-  if($action==='create_crop'){
-    needTeacher();$id=filter_var($in['id_cultivo']??null,FILTER_VALIDATE_INT);$team=filter_var($in['id_equipo']??null,FILTER_VALIDATE_INT);$species=filter_var($in['id_especie']??null,FILTER_VALIDATE_INT);
-    $name=trim((string)($in['nombre_planta']??''));$date=trim((string)($in['fecha_siembra']??''));
-    if($id===false||$id<1||$team===false||$team<1||$species===false||$species<1)out(['ok'=>false,'error'=>'Selecciona equipo y especie e indica un ID de cultivo válido.'],422);
-    $q=$pdo->prepare("INSERT INTO cultivos(id_cultivo,id_equipo,id_especie,nombre_planta,fecha_siembra,estado_actual) VALUES(:id,:team,:species,:name,:date,:state)");
-    $q->execute(['id'=>$id,'team'=>$team,'species'=>$species,'name'=>$name,'date'=>$date!==''?$date:null,'state'=>$date!==''?'En crecimiento':'Pendiente de siembra']);out(['ok'=>true]);
-  }
-
-  $team=needTeam($pdo);$teamId=(int)$team['id_equipo'];
-  if($action==='team')out(['ok'=>true,'team'=>$team]);
-  if($action==='dashboard'){
-    $q=$pdo->prepare("SELECT c.id_cultivo,c.nombre_planta,c.fecha_siembra,c.fecha_cosecha,c.estado_actual,s.nombre_especie,g.altura_cm,g.fecha_registro::text AS fecha_medicion
-      FROM cultivos c LEFT JOIN especies s ON s.id_especie=c.id_especie
-      LEFT JOIN LATERAL (SELECT b.altura_cm,b.fecha_registro FROM bitacora_crecimiento b WHERE b.id_cultivo=c.id_cultivo ORDER BY b.fecha_registro DESC,b.id_bitacora DESC LIMIT 1) g ON TRUE
-      WHERE c.id_equipo=:id ORDER BY c.id_cultivo");
-    $q->execute(['id'=>$teamId]);out(['ok'=>true,'cultivos'=>$q->fetchAll()]);
-  }
-  if($action==='update_plant'){
-    $crop=(int)($in['id_cultivo']??0);ownCrop($pdo,$crop,$teamId);$name=trim((string)($in['nombre_planta']??''));$date=trim((string)($in['fecha_siembra']??''));
-    if($name==='')out(['ok'=>false,'error'=>'Escribe el apodo de la planta.'],422);
-    $q=$pdo->prepare("UPDATE cultivos SET nombre_planta=:name,fecha_siembra=:date,estado_actual=CASE WHEN :date2 IS NOT NULL THEN 'En crecimiento' ELSE estado_actual END WHERE id_cultivo=:id");
-    $q->execute(['name'=>$name,'date'=>$date!==''?$date:null,'date2'=>$date!==''?$date:null,'id'=>$crop]);out(['ok'=>true]);
-  }
-  if($action==='growth'){
-    $crop=(int)($in['id_cultivo']??0);ownCrop($pdo,$crop,$teamId);
-    $height=filter_var($in['altura_cm']??null,FILTER_VALIDATE_FLOAT);$leaves=filter_var($in['cantidad_hojas']??null,FILTER_VALIDATE_INT);$date=trim((string)($in['fecha_registro']??date('Y-m-d')));
-    if($height===false||$height<0||$leaves===false||$leaves<0)out(['ok'=>false,'error'=>'Revisa altura y cantidad de hojas.'],422);
-    $q=$pdo->prepare('INSERT INTO bitacora_crecimiento(id_cultivo,fecha_registro,altura_cm,cantidad_hojas,cambios_observados) VALUES(:id,:date,:height,:leaves,:notes)');
-    $q->execute(['id'=>$crop,'date'=>$date,'height'=>$height,'leaves'=>$leaves,'notes'=>trim((string)($in['cambios_observados']??''))]);out(['ok'=>true]);
-  }
-  if($action==='care'){
-    $crop=(int)($in['id_cultivo']??0);ownCrop($pdo,$crop,$teamId);$type=trim((string)($in['tipo_cuidado']??''));$details=trim((string)($in['detalles']??''));$date=trim((string)($in['fecha_cuidado']??date('Y-m-d')));
-    $allowed=['Riego','Polinización','Abono','Poda','Limpieza','Otro','Cosecha'];
-    if(!in_array($type,$allowed,true)||$details==='')out(['ok'=>false,'error'=>'Selecciona un tipo de cuidado y escribe los detalles.'],422);
-    $pdo->beginTransaction();
-    $q=$pdo->prepare('INSERT INTO cuidados_agricolas(id_cultivo,tipo_cuidado,fecha_cuidado,detalles) VALUES(:id,:type,:date,:details)');
-    $q->execute(['id'=>$crop,'type'=>$type,'date'=>$date,'details'=>$details]);
-    if($type==='Cosecha'){$u=$pdo->prepare("UPDATE cultivos SET estado_actual='Cosechado',fecha_cosecha=:date WHERE id_cultivo=:id AND id_equipo=:team");$u->execute(['date'=>$date,'id'=>$crop,'team'=>$teamId]);}
-    $pdo->commit();out(['ok'=>true]);
-  }
-  if($action==='history'){
-    $crop=(int)($in['id_cultivo']??0);ownCrop($pdo,$crop,$teamId);
-    $q=$pdo->prepare("SELECT fecha_registro::text AS fecha,'Crecimiento'::text AS tipo,altura_cm,cantidad_hojas,COALESCE(cambios_observados,'') AS detalles FROM bitacora_crecimiento WHERE id_cultivo=:id
-      UNION ALL SELECT fecha_cuidado::text AS fecha,tipo_cuidado::text AS tipo,NULL::numeric AS altura_cm,NULL::integer AS cantidad_hojas,COALESCE(detalles,'') AS detalles FROM cuidados_agricolas WHERE id_cultivo=:id2 ORDER BY fecha DESC");
-    $q->execute(['id'=>$crop,'id2'=>$crop]);out(['ok'=>true,'historial'=>$q->fetchAll()]);
-  }
-  out(['ok'=>false,'error'=>'Acción no reconocida.'],404);
-}catch(Throwable $e){
-  if(isset($pdo)&&$pdo instanceof PDO&&$pdo->inTransaction())$pdo->rollBack();
-  error_log('[GreenTrack API] '.$e->getMessage());
-  out(['ok'=>false,'error'=>'Error interno. Revisa los logs de Render y la estructura de la base de datos.'],500);
-}
+  if($action==='update_team'){
+    needTeacher();
+    $id=filter_var($in['id_equipo']??null,FILTER_VALIDATE_INT);
+    $number=filter_var($in['numero_equipo']??null,FILTER_VALIDATE_INT);

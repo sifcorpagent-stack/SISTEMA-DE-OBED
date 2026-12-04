@@ -364,29 +364,6 @@ try {
     $team = needTeam($pdo);
     $teamId = (int)$team['id_equipo'];
 
-    if ($action === 'delete_crop') {
-        $crop = filter_var($in['id_cultivo'] ?? null, FILTER_VALIDATE_INT);
-        if ($crop === false || $crop === null || $crop < 1) {
-            out(['ok' => false, 'error' => 'Selecciona una planta válida.'], 422);
-        }
-        ownCrop($pdo, (int)$crop, $teamId);
-
-        $pdo->beginTransaction();
-        $growth = $pdo->prepare('DELETE FROM bitacora_crecimiento WHERE id_cultivo = :id');
-        $growth->execute(['id' => (int)$crop]);
-        $care = $pdo->prepare('DELETE FROM cuidados_agricolas WHERE id_cultivo = :id');
-        $care->execute(['id' => (int)$crop]);
-        $plant = $pdo->prepare('DELETE FROM cultivos WHERE id_cultivo = :id AND id_equipo = :team');
-        $plant->execute(['id' => (int)$crop, 'team' => $teamId]);
-
-        if ($plant->rowCount() !== 1) {
-            $pdo->rollBack();
-            out(['ok' => false, 'error' => 'No se pudo eliminar la planta.'], 404);
-        }
-        $pdo->commit();
-        out(['ok' => true]);
-    }
-
     if ($action === 'team') {
         out(['ok' => true, 'team' => $team]);
     }
@@ -430,6 +407,23 @@ try {
             'cultivos' => $crops,
             'especies' => $species
         ]);
+    }
+
+    if ($action === 'delete_crop') {
+        $crop = filter_var($in['id_cultivo'] ?? null, FILTER_VALIDATE_INT);
+        if ($crop === false || $crop === null || $crop < 1) {
+            out(['ok' => false, 'error' => 'Identificador de cultivo inválido.'], 422);
+        }
+        ownCrop($pdo, (int)$crop, $teamId);
+        $pdo->beginTransaction();
+        $growthDelete = $pdo->prepare('DELETE FROM bitacora_crecimiento WHERE id_cultivo = :id');
+        $growthDelete->execute(['id' => (int)$crop]);
+        $careDelete = $pdo->prepare('DELETE FROM cuidados_agricolas WHERE id_cultivo = :id');
+        $careDelete->execute(['id' => (int)$crop]);
+        $cropDelete = $pdo->prepare('DELETE FROM cultivos WHERE id_cultivo = :id AND id_equipo = :team');
+        $cropDelete->execute(['id' => (int)$crop, 'team' => $teamId]);
+        $pdo->commit();
+        out(['ok' => true]);
     }
 
     if ($action === 'update_plant') {
@@ -498,12 +492,15 @@ try {
         $type = trim((string)($in['tipo_cuidado'] ?? ''));
         $details = trim((string)($in['detalles'] ?? ''));
         $date = trim((string)($in['fecha_cuidado'] ?? date('Y-m-d')));
-        $harvestState = trim((string)($in['estado_cosecha'] ?? ''));
+        $harvestState = trim((string)($in['estado_cosecha'] ?? 'Cosechado'));
         $allowed = ['Riego', 'Polinización', 'Abono', 'Poda', 'Limpieza', 'Otro', 'Cosecha'];
+        $allowedHarvestStates = ['Cosechado', 'Aún no cosechado'];
 
-        if (!in_array($type, $allowed, true) || $details === ''
-            || ($type === 'Cosecha' && !in_array($harvestState, ['Cosechado', 'Aún no cosechado'], true))) {
+        if (!in_array($type, $allowed, true) || $details === '') {
             out(['ok' => false, 'error' => 'Selecciona un tipo de cuidado y escribe los detalles.'], 422);
+        }
+        if ($type === 'Cosecha' && !in_array($harvestState, $allowedHarvestStates, true)) {
+            out(['ok' => false, 'error' => 'Selecciona un estado de cosecha válido.'], 422);
         }
 
         $pdo->beginTransaction();
@@ -523,16 +520,10 @@ try {
             $u = $pdo->prepare(
                 "UPDATE cultivos
                  SET estado_actual = :state,
-                     fecha_cosecha = CASE WHEN :state_date = 'Cosechado' THEN :date ELSE NULL END
+                     fecha_cosecha = CASE WHEN :state2 = 'Cosechado' THEN :date ELSE NULL END
                  WHERE id_cultivo = :id AND id_equipo = :team"
             );
-            $u->execute([
-                'state' => $harvestState,
-                'state_date' => $harvestState,
-                'date' => $date,
-                'id' => $crop,
-                'team' => $teamId
-            ]);
+            $u->execute(['state' => $harvestState, 'state2' => $harvestState, 'date' => $date, 'id' => $crop, 'team' => $teamId]);
         }
 
         $pdo->commit();

@@ -509,8 +509,8 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
 .species-copy small{color:#8fe99b;font-size:.77rem;font-weight:700}
 @keyframes gtCropFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @media(max-width:560px){.species-card{grid-template-columns:1fr}.species-art-wrap{min-height:105px}.species-art{height:94px}}
-.delete-crop{display:block;width:100%;margin-top:16px;padding:11px 14px;border:1px solid #a63b3b;border-radius:9px;background:#481a1a;color:#ffdede;font-weight:700;cursor:pointer}.delete-crop:hover{background:#682222}.delete-crop:disabled{opacity:.6;cursor:wait}
 
+.delete-crop{display:block;width:100%;margin-top:16px;padding:11px 14px;border:1px solid #a63b3b;border-radius:9px;background:#481a1a;color:#ffdede;font-weight:700;cursor:pointer}.delete-crop:hover{background:#682222}.delete-crop:disabled{opacity:.6;cursor:wait}
 </style>
 </head>
 
@@ -619,6 +619,19 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
 
   </section>
 
+  <section class="section species-section" aria-labelledby="species-heading">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">CATÁLOGO DEL PROYECTO</p>
+        <h2 id="species-heading">Especies del huerto</h2>
+        <p class="muted">Maíz y frijol registrados en el catálogo general.</p>
+      </div>
+    </div>
+    <div id="species-showcase" class="species-grid" aria-live="polite">
+      <div class="empty">Cargando especies…</div>
+    </div>
+  </section>
+
   <section class="section">
 
     <div class="section-heading">
@@ -646,7 +659,7 @@ body[data-page="team"] .footer{background:rgba(3,10,7,.96)!important;color:#b8d8
 
       <label>
         Cultivo
-        <select name="id_especie" class="species-select" required></select>
+        <select name="id_cultivo" class="plant-select" required></select>
       </label>
 
       <label>

@@ -45,6 +45,7 @@ function needTeam(PDO $pdo): array {
          FROM equipos
          WHERE id_equipo = :id'
     );
+
     $q->execute(['id' => $id]);
     $team = $q->fetch();
 
@@ -67,7 +68,11 @@ function ownCrop(PDO $pdo, int $crop, int $team): void {
          FROM cultivos
          WHERE id_cultivo = :crop AND id_equipo = :team'
     );
-    $q->execute(['crop' => $crop, 'team' => $team]);
+
+    $q->execute([
+        'crop' => $crop,
+        'team' => $team
+    ]);
 
     if (!$q->fetchColumn()) {
         out(['ok' => false, 'error' => 'Ese cultivo no pertenece a tu equipo.'], 403);
@@ -91,6 +96,7 @@ try {
     $pdo = db();
     $in = input();
 
+    // INICIO DE SESIÓN DE EQUIPO
     if ($action === 'login') {
         $key = trim((string)($in['clave'] ?? ''));
 
@@ -104,6 +110,7 @@ try {
              WHERE clave_acceso = :key
              LIMIT 1'
         );
+
         $q->execute(['key' => $key]);
         $team = $q->fetch();
 
@@ -117,6 +124,7 @@ try {
         out(['ok' => true, 'team' => $team]);
     }
 
+    // CERRAR SESIÓN DE EQUIPO
     if ($action === 'logout') {
         $_SESSION = [];
 
@@ -138,6 +146,7 @@ try {
         out(['ok' => true]);
     }
 
+    // TABLERO PÚBLICO
     if ($action === 'public_dashboard') {
         $group = trim((string)($in['grupo'] ?? ''));
         $cycle = trim((string)($in['ciclo_escolar'] ?? ''));
@@ -168,6 +177,7 @@ try {
                 ORDER BY e.grupo, e.numero_equipo, c.id_cultivo";
 
         $q = $pdo->prepare($sql);
+
         $q->execute([
             'grupo_check' => $group,
             'grupo_value' => $group,
@@ -193,6 +203,7 @@ try {
         ]);
     }
 
+    // INICIO DE SESIÓN DOCENTE
     if ($action === 'teacher_login') {
         $configured = getenv('TEACHER_PASSWORD') ?: '';
         $password = (string)($in['password'] ?? '');
@@ -207,6 +218,7 @@ try {
         out(['ok' => true]);
     }
 
+    // CERRAR SESIÓN DOCENTE
     if ($action === 'teacher_logout') {
         $_SESSION = [];
         session_destroy();
@@ -214,6 +226,7 @@ try {
         out(['ok' => true]);
     }
 
+    // DATOS PARA ADMINISTRACIÓN
     if ($action === 'admin_data') {
         needTeacher();
 
@@ -236,6 +249,7 @@ try {
         ]);
     }
 
+    // CREAR ESPECIE
     if ($action === 'create_species') {
         needTeacher();
 
@@ -261,6 +275,7 @@ try {
         out(['ok' => true]);
     }
 
+    // CREAR EQUIPO
     if ($action === 'create_team') {
         needTeacher();
 
@@ -298,6 +313,7 @@ try {
         out(['ok' => true]);
     }
 
+    // ACTUALIZAR EQUIPO
     if ($action === 'update_team') {
         needTeacher();
 
@@ -348,6 +364,7 @@ try {
         out(['ok' => true]);
     }
 
+    // CREAR CULTIVO DESDE ADMINISTRACIÓN
     if ($action === 'create_crop') {
         needTeacher();
 
@@ -363,6 +380,7 @@ try {
             out(['ok' => false, 'error' => 'Selecciona un equipo y una especie válidos.'], 422);
         }
 
+        // El ID se calcula dentro de una transacción y con bloqueo para evitar duplicados.
         $pdo->beginTransaction();
         $pdo->exec('LOCK TABLE cultivos IN EXCLUSIVE MODE');
 
@@ -393,21 +411,27 @@ try {
         ]);
     }
 
+    // DE AQUÍ EN ADELANTE SE REQUIERE SESIÓN DE EQUIPO
     $team = needTeam($pdo);
     $teamId = (int)$team['id_equipo'];
 
+    // CREAR CULTIVO DESDE EL PANEL DEL EQUIPO
     if ($action === 'create_team_crop') {
         $species = filter_var($in['id_especie'] ?? null, FILTER_VALIDATE_INT);
         $name = trim((string)($in['nombre_planta'] ?? ''));
         $date = trim((string)($in['fecha_siembra'] ?? ''));
 
-        if ($species === false || $species === null || $species < 1 || $name === '') {
+        if (
+            $species === false || $species === null || $species < 1 ||
+            $name === ''
+        ) {
             out(['ok' => false, 'error' => 'Selecciona una especie y escribe el apodo de la planta.'], 422);
         }
 
         $checkSpecies = $pdo->prepare(
             'SELECT 1 FROM especies WHERE id_especie = :id'
         );
+
         $checkSpecies->execute(['id' => $species]);
 
         if (!$checkSpecies->fetchColumn()) {
@@ -444,6 +468,7 @@ try {
         ]);
     }
 
+    // INFORMACIÓN DEL EQUIPO ACTUAL
     if ($action === 'team') {
         out([
             'ok' => true,
@@ -451,6 +476,7 @@ try {
         ]);
     }
 
+    // TABLERO DEL EQUIPO
     if ($action === 'dashboard') {
         $q = $pdo->prepare(
             "SELECT
@@ -478,7 +504,7 @@ try {
         $q->execute(['id' => $teamId]);
         $crops = $q->fetchAll();
 
-        // El catálogo se devuelve aunque el equipo todavía no tenga macetas.
+        // El catálogo de especies se devuelve aunque el equipo aún no tenga macetas.
         $speciesQuery = $pdo->query(
             'SELECT id_especie, nombre_especie, dias_cosecha_aprox, notas_cuidado
              FROM especies
@@ -494,6 +520,7 @@ try {
         ]);
     }
 
+    // ACTUALIZAR IDENTIDAD DE UNA PLANTA EXISTENTE
     if ($action === 'update_plant') {
         $crop = (int)($in['id_cultivo'] ?? 0);
         ownCrop($pdo, $crop, $teamId);
@@ -526,6 +553,7 @@ try {
         out(['ok' => true]);
     }
 
+    // REGISTRAR CRECIMIENTO
     if ($action === 'growth') {
         $crop = (int)($in['id_cultivo'] ?? 0);
         ownCrop($pdo, $crop, $teamId);
@@ -534,7 +562,10 @@ try {
         $leaves = filter_var($in['cantidad_hojas'] ?? null, FILTER_VALIDATE_INT);
         $date = trim((string)($in['fecha_registro'] ?? date('Y-m-d')));
 
-        if ($height === false || $height < 0 || $leaves === false || $leaves < 0) {
+        if (
+            $height === false || $height < 0 ||
+            $leaves === false || $leaves < 0
+        ) {
             out(['ok' => false, 'error' => 'Revisa altura y cantidad de hojas.'], 422);
         }
 
@@ -555,6 +586,7 @@ try {
         out(['ok' => true]);
     }
 
+    // REGISTRAR CUIDADOS Y ESTADO DE COSECHA
     if ($action === 'care') {
         $crop = (int)($in['id_cultivo'] ?? 0);
         ownCrop($pdo, $crop, $teamId);
@@ -562,6 +594,7 @@ try {
         $type = trim((string)($in['tipo_cuidado'] ?? ''));
         $details = trim((string)($in['detalles'] ?? ''));
         $date = trim((string)($in['fecha_cuidado'] ?? date('Y-m-d')));
+        $harvestStatus = trim((string)($in['estado_cosecha'] ?? ''));
 
         $allowed = [
             'Riego',
@@ -575,6 +608,13 @@ try {
 
         if (!in_array($type, $allowed, true) || $details === '') {
             out(['ok' => false, 'error' => 'Selecciona un tipo de cuidado y escribe los detalles.'], 422);
+        }
+
+        if (
+            $type === 'Cosecha' &&
+            !in_array($harvestStatus, ['Cosechado', 'Aún no cosechado'], true)
+        ) {
+            out(['ok' => false, 'error' => 'Selecciona si el cultivo está cosechado o aún no cosechado.'], 422);
         }
 
         $pdo->beginTransaction();
@@ -592,16 +632,31 @@ try {
             'details' => $details
         ]);
 
-        if ($type === 'Cosecha') {
+        if ($type === 'Cosecha' && $harvestStatus === 'Cosechado') {
             $u = $pdo->prepare(
                 "UPDATE cultivos
                  SET estado_actual = 'Cosechado',
                      fecha_cosecha = :date
-                 WHERE id_cultivo = :id AND id_equipo = :team"
+                 WHERE id_cultivo = :id
+                   AND id_equipo = :team"
             );
 
             $u->execute([
                 'date' => $date,
+                'id' => $crop,
+                'team' => $teamId
+            ]);
+
+        } elseif ($type === 'Cosecha' && $harvestStatus === 'Aún no cosechado') {
+            $u = $pdo->prepare(
+                "UPDATE cultivos
+                 SET estado_actual = 'Aún no cosechado',
+                     fecha_cosecha = NULL
+                 WHERE id_cultivo = :id
+                   AND id_equipo = :team"
+            );
+
+            $u->execute([
                 'id' => $crop,
                 'team' => $teamId
             ]);
@@ -612,6 +667,7 @@ try {
         out(['ok' => true]);
     }
 
+    // HISTORIAL DE CRECIMIENTO Y CUIDADOS
     if ($action === 'history') {
         $crop = (int)($in['id_cultivo'] ?? 0);
         ownCrop($pdo, $crop, $teamId);

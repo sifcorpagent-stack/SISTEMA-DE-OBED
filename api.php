@@ -561,7 +561,11 @@ try {
             out(['ok' => false, 'error' => 'Selecciona un tipo de cuidado y escribe los detalles.'], 422);
         }
 
-        if ($type === 'Cosecha' && !in_array($harvestStatus, $allowedHarvestStatuses, true)) {
+        if ($harvestStatus !== '' && !in_array($harvestStatus, $allowedHarvestStatuses, true)) {
+            out(['ok' => false, 'error' => 'El estado de cosecha seleccionado no es válido.'], 422);
+        }
+
+        if ($type === 'Cosecha' && $harvestStatus === '') {
             out(['ok' => false, 'error' => 'Selecciona si el cultivo está Cosechado o Aún no cosechado.'], 422);
         }
 
@@ -578,22 +582,22 @@ try {
             'details' => $details
         ]);
 
-        if ($type === 'Cosecha') {
-            if ($harvestStatus === 'Cosechado') {
-                $u = $pdo->prepare(
-                    "UPDATE cultivos
-                     SET estado_actual = 'Cosechado', fecha_cosecha = :date
-                     WHERE id_cultivo = :id AND id_equipo = :team"
-                );
-                $u->execute(['date' => $date, 'id' => $crop, 'team' => $teamId]);
-            } else {
-                $u = $pdo->prepare(
-                    "UPDATE cultivos
-                     SET estado_actual = 'Aún no cosechado', fecha_cosecha = NULL
-                     WHERE id_cultivo = :id AND id_equipo = :team"
-                );
-                $u->execute(['id' => $crop, 'team' => $teamId]);
-            }
+        // Si el usuario seleccionó un estado, se actualiza la ficha del cultivo.
+        // El estado puede cambiarse desde este formulario aunque el cuidado sea otro.
+        if ($harvestStatus === 'Cosechado') {
+            $u = $pdo->prepare(
+                "UPDATE cultivos
+                 SET estado_actual = 'Cosechado', fecha_cosecha = :date
+                 WHERE id_cultivo = :id AND id_equipo = :team"
+            );
+            $u->execute(['date' => $date, 'id' => $crop, 'team' => $teamId]);
+        } elseif ($harvestStatus === 'Aún no cosechado') {
+            $u = $pdo->prepare(
+                "UPDATE cultivos
+                 SET estado_actual = 'Aún no cosechado', fecha_cosecha = NULL
+                 WHERE id_cultivo = :id AND id_equipo = :team"
+            );
+            $u->execute(['id' => $crop, 'team' => $teamId]);
         }
 
         $pdo->commit();

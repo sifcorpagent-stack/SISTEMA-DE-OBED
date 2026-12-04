@@ -92,5 +92,45 @@ try {
   }
   if($action==='update_team'){
     needTeacher();
+    
+    $id=filter_var($in['id_equipo']??null,FILTER_VALIDATE_INT);
+    $number=filter_var($in['numero_equipo']??null,FILTER_VALIDATE_INT);
+    $cycle=trim((string)($in['ciclo_escolar']??''));
+    $group=trim((string)($in['grupo']??''));
+    $members=trim((string)($in['integrantes']??''));
+    $key=trim((string)($in['clave_acceso']??''));
+
+    if($id===false||$id<1||$number===false||$number<1||$cycle===''||$group===''||strlen($key)<6){
+      out(['ok'=>false,'error'=>'Revisa los datos. La clave debe tener al menos 6 caracteres.'],422);
+    }
+
+    $q=$pdo->prepare('UPDATE equipos SET ciclo_escolar=:cycle, grupo=:grp, numero_equipo=:num, integrantes=:members, clave_acceso=:key WHERE id_equipo=:id');
+    $q->execute([
+      'id'=>$id,
+      'cycle'=>$cycle,
+      'grp'=>$group,
+      'num'=>$number,
+      'members'=>$members,
+      'key'=>$key
+    ]);
+
+    if($q->rowCount()===0){
+      $check=$pdo->prepare('SELECT 1 FROM equipos WHERE id_equipo=:id');
+      $check->execute(['id'=>$id]);
+      if(!$check->fetchColumn()){
+        out(['ok'=>false,'error'=>'Equipo no encontrado.'],404);
+      }
+    }
+
+    out(['ok'=>true]);
+  }
+
+  out(['ok'=>false,'error'=>'Acción no reconocida.'],404);
+
+} catch(Throwable $e) {
+  error_log('GreenTrack API: '.$e->getMessage());
+  out(['ok'=>false,'error'=>'Error interno del servidor.'],500);
+}
+
     $id=filter_var($in['id_equipo']??null,FILTER_VALIDATE_INT);
     $number=filter_var($in['numero_equipo']??null,FILTER_VALIDATE_INT);

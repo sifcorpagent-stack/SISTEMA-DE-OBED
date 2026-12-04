@@ -5,29 +5,26 @@ const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 async function api(action,body=null){
   const opts=body===null?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)};
   const res=await fetch(`${API}?action=${encodeURIComponent(action)}`,opts);
-  const raw=await res.text();
-  let data;
-  try{data=JSON.parse(raw)}catch{
-    throw new Error(`Respuesta inválida del servidor (HTTP ${res.status}).`);
-  }
+  const raw=await res.text();let data;
+  try{data=JSON.parse(raw)}catch{throw new Error(`Respuesta inválida del servidor (HTTP ${res.status}).`)}
   if(!res.ok||data.ok===false)throw new Error(data.error||`Error HTTP ${res.status}`);
   return data;
 }
 
 function esc(v){
-  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))
 }
 
 function msg(el,text,type=""){
-  if(el){el.textContent=text;el.className=`message ${type}`.trim();}
+  if(el){el.textContent=text;el.className=`message ${type}`.trim()}
 }
 
 function formData(form){
-  return Object.fromEntries(new FormData(form).entries());
+  return Object.fromEntries(new FormData(form).entries())
 }
 
 function today(){
-  return new Date().toISOString().slice(0,10);
+  return new Date().toISOString().slice(0,10)
 }
 
 async function homePage(){
@@ -37,6 +34,7 @@ async function homePage(){
     e.preventDefault();
     const m=$("#login-message");
     msg(m,"Validando…");
+
     try{
       await api("login",{clave:$("#clave").value.trim()});
       location.href="panel.html";
@@ -45,8 +43,7 @@ async function homePage(){
     }
   });
 
-  const group=$("#filter-group");
-  const cycle=$("#filter-cycle");
+  const group=$("#filter-group"),cycle=$("#filter-cycle");
 
   async function load(){
     msg($("#public-message"),"Cargando macetas…");
@@ -65,8 +62,8 @@ async function homePage(){
           <td>${esc(c.estado_actual||"Sin estado")}</td>
           <td>${c.altura_cm===null?"Sin medición":esc(c.altura_cm)+" cm"}</td>
           <td>${esc(c.fecha_cosecha||"—")}</td>
-        </tr>`).join("")
-        :'<tr><td colspan="8">No hay cultivos para este filtro.</td></tr>';
+        </tr>
+      `).join(""):'<tr><td colspan="8">No hay cultivos para este filtro.</td></tr>';
 
       $("#public-count").textContent=`${rows.length} maceta(s)`;
 
@@ -107,30 +104,6 @@ async function teamPage(){
   let plants=[];
   let species=[];
 
-  $("#plants").addEventListener("click",async e=>{
-    const button=e.target.closest(".delete-crop");
-    if(!button)return;
-
-    const crop=button.dataset.crop;
-    const plant=plants.find(p=>String(p.id_cultivo)===String(crop));
-    const label=plant?.nombre_planta||plant?.nombre_especie||`planta #${crop}`;
-
-    if(!confirm(`¿Eliminar ${label} y TODOS sus datos (siembra, bitácora y cuidados)? Esta acción no se puede deshacer. Solo afectará a esta planta de tu equipo.`))return;
-
-    button.disabled=true;
-    button.textContent="Eliminando…";
-
-    try{
-      await api("delete_crop",{id_cultivo:crop});
-      msg($("#team-status"),"Planta y todos sus registros eliminados.","success");
-      await load();
-    }catch(err){
-      msg($("#team-status"),err.message,"error");
-      button.disabled=false;
-      button.textContent="Eliminar planta y todos sus registros";
-    }
-  });
-
   function speciesArtwork(name){
     const normalized=String(name||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 
@@ -138,13 +111,10 @@ async function teamPage(){
       return `<svg class="species-art" viewBox="0 0 120 100" role="img" aria-label="Ilustración de maíz">
         <defs>
           <linearGradient id="cornGold" x1="0" y1="0" x2="1" y2="1">
-            <stop stop-color="#fff2a6"/>
-            <stop offset=".52" stop-color="#e9b936"/>
-            <stop offset="1" stop-color="#a66b16"/>
+            <stop stop-color="#fff2a6"/><stop offset=".52" stop-color="#e9b936"/><stop offset="1" stop-color="#a66b16"/>
           </linearGradient>
           <linearGradient id="cornLeaf" x1="0" y1="0" x2="1" y2="1">
-            <stop stop-color="#b8f49a"/>
-            <stop offset="1" stop-color="#14723a"/>
+            <stop stop-color="#b8f49a"/><stop offset="1" stop-color="#14723a"/>
           </linearGradient>
         </defs>
         <path d="M53 83C20 75 13 51 18 25C42 35 55 52 60 74Z" fill="url(#cornLeaf)"/>
@@ -159,13 +129,10 @@ async function teamPage(){
       return `<svg class="species-art" viewBox="0 0 120 100" role="img" aria-label="Ilustración de frijoles">
         <defs>
           <linearGradient id="beanPod" x1="0" y1="0" x2="1" y2="1">
-            <stop stop-color="#c6f29a"/>
-            <stop offset=".55" stop-color="#54b95c"/>
-            <stop offset="1" stop-color="#176b38"/>
+            <stop stop-color="#c6f29a"/><stop offset=".55" stop-color="#54b95c"/><stop offset="1" stop-color="#176b38"/>
           </linearGradient>
           <linearGradient id="beanSeed" x1="0" y1="0" x2="1" y2="1">
-            <stop stop-color="#c99a63"/>
-            <stop offset="1" stop-color="#754321"/>
+            <stop stop-color="#c99a63"/><stop offset="1" stop-color="#754321"/>
           </linearGradient>
         </defs>
         <path d="M16 65C29 18 77 7 103 29C91 65 48 91 16 65Z" fill="url(#beanPod)" stroke="#b8f49a" stroke-width="2"/>
@@ -203,8 +170,7 @@ async function teamPage(){
           <small>${Number.isFinite(days)&&days>0?`Cosecha aproximada: ${esc(days)} días`:"Catálogo del huerto"}</small>
         </div>
       </article>`;
-    }).join("")
-    :'<div class="empty">No hay especies registradas en el catálogo.</div>';
+    }).join(""):'<div class="empty">No hay especies registradas en el catálogo.</div>';
   }
 
   async function load(){
@@ -231,14 +197,29 @@ async function teamPage(){
           <p><b>Última altura:</b> ${p.altura_cm===null?"Sin medición":esc(p.altura_cm)+" cm"}</p>
           <p><b>Última medición:</b> ${esc(p.fecha_medicion||"—")}</p>
           <p><b>Cosecha:</b> ${esc(p.fecha_cosecha||"Pendiente")}</p>
-          <button type="button" class="danger delete-crop" data-crop="${esc(p.id_cultivo)}">Eliminar planta y todos sus registros</button>
-        </article>`).join("")
-      :'<div class="empty">Este equipo no tiene cultivos asignados.</div>';
+          <button type="button" class="delete-crop" data-delete-crop="${esc(p.id_cultivo)}">Eliminar registro completo</button>
+        </article>
+      `).join(""):'<div class="empty">Este equipo no tiene cultivos asignados.</div>';
+
+      // Carga especies desde el catálogo para que aparezcan Maíz, Frijol, etc.
+      $$(".species-select").forEach(sel=>{
+        const old=sel.value;
+
+        sel.innerHTML='<option value="">Selecciona una especie</option>'+species.map(sp=>
+          `<option value="${esc(sp.id_especie)}">${esc(sp.nombre_especie)}</option>`
+        ).join("");
+
+        if(old && species.some(sp=>String(sp.id_especie)===String(old)))sel.value=old;
+      });
 
       $$(".plant-select").forEach(sel=>{
         const old=sel.value;
-        sel.innerHTML=plants.map(p=>`<option value="${esc(p.id_cultivo)}">${esc(p.nombre_planta||p.nombre_especie||"Cultivo")} · #${esc(p.id_cultivo)}</option>`).join("");
-        if(old)sel.value=old;
+
+        sel.innerHTML='<option value="">Selecciona un cultivo</option>'+plants.map(p=>
+          `<option value="${esc(p.id_cultivo)}">${esc(p.nombre_planta||p.nombre_especie||"Cultivo")} · #${esc(p.id_cultivo)}</option>`
+        ).join("");
+
+        if(old && plants.some(p=>String(p.id_cultivo)===String(old)))sel.value=old;
       });
 
       $("#history-crop").value ||= plants[0]?.id_cultivo||"";
@@ -260,11 +241,7 @@ async function teamPage(){
       form.reset();
 
       if(form.id==="growth-form")form.elements.fecha_registro.value=today();
-
-      if(form.id==="care-form"){
-        form.elements.fecha_cuidado.value=today();
-        harvestField.hidden=true;
-      }
+      if(form.id==="care-form")form.elements.fecha_cuidado.value=today();
 
       await load();
     }catch(err){
@@ -277,6 +254,29 @@ async function teamPage(){
     submit(e.currentTarget,"update_plant");
   });
 
+  // El botón borra el registro completo de esa maceta únicamente del equipo autenticado.
+  $("#plants").addEventListener("click",async e=>{
+    const btn=e.target.closest("[data-delete-crop]");
+    if(!btn)return;
+
+    const crop=btn.dataset.deleteCrop;
+
+    if(!confirm(`¿Eliminar el registro completo de la maceta #${crop}? Se borrarán también sus mediciones y cuidados. Esta acción no se puede deshacer.`))return;
+
+    btn.disabled=true;
+    btn.textContent="Eliminando…";
+
+    try{
+      await api("delete_crop",{id_cultivo:crop});
+      msg($("#team-status"),"Registro completo eliminado.","success");
+      await load();
+    }catch(err){
+      msg($("#team-status"),err.message,"error");
+      btn.disabled=false;
+      btn.textContent="Eliminar registro completo";
+    }
+  });
+
   $("#growth-form").addEventListener("submit",e=>{
     e.preventDefault();
     submit(e.currentTarget,"growth");
@@ -285,9 +285,12 @@ async function teamPage(){
   const careType=$("#care-form").elements.tipo_cuidado;
   const harvestField=$("#harvest-state-field");
 
-  careType.addEventListener("change",()=>{
-    harvestField.hidden=careType.value!=="Cosecha";
-  });
+  function toggleHarvestState(){
+    if(harvestField)harvestField.hidden=careType.value!=="Cosecha";
+  }
+
+  careType.addEventListener("change",toggleHarvestState);
+  toggleHarvestState();
 
   $("#care-form").addEventListener("submit",e=>{
     e.preventDefault();
@@ -327,10 +330,11 @@ async function teamPage(){
                 <td>${r.altura_cm===null?"—":esc(r.altura_cm)+" cm"}</td>
                 <td>${esc(r.cantidad_hojas??"—")}</td>
                 <td>${esc(r.detalles||"—")}</td>
-              </tr>`).join("")}
+              </tr>
+            `).join("")}
           </tbody>
-        </table>`
-      :'<p class="empty">Todavía no hay mediciones ni cuidados registrados para esta planta.</p>';
+        </table>
+      `:'<p class="empty">Todavía no hay mediciones ni cuidados registrados para esta planta.</p>';
     }catch(err){
       $("#history").innerHTML=`<p class="message error">${esc(err.message)}</p>`;
     }
@@ -343,9 +347,7 @@ async function teamPage(){
 }
 
 async function adminPage(){
-  const login=$("#teacher-login");
-  const card=$("#admin-login-card");
-  const content=$("#admin-content");
+  const login=$("#teacher-login"),card=$("#admin-login-card"),content=$("#admin-content");
 
   login.addEventListener("submit",async e=>{
     e.preventDefault();
@@ -370,25 +372,21 @@ async function adminPage(){
     try{
       const d=await api("admin_data");
 
-      $("#admin-species").innerHTML=(d.especies||[]).map(s=>`<option value="${esc(s.id_especie)}">${esc(s.nombre_especie)} (#${esc(s.id_especie)})</option>`).join("");
+      $("#admin-species").innerHTML=(d.especies||[]).map(s=>
+        `<option value="${esc(s.id_especie)}">${esc(s.nombre_especie)} (#${esc(s.id_especie)})</option>`
+      ).join("");
 
-      $("#admin-teams").innerHTML=(d.equipos||[]).map(t=>`<option value="${esc(t.id_equipo)}">Grupo ${esc(t.grupo)} · Equipo ${esc(t.numero_equipo)} · ${esc(t.ciclo_escolar)}</option>`).join("");
+      $("#admin-teams").innerHTML=(d.equipos||[]).map(t=>
+        `<option value="${esc(t.id_equipo)}">Grupo ${esc(t.grupo)} · Equipo ${esc(t.numero_equipo)} · ${esc(t.ciclo_escolar)}</option>`
+      ).join("");
 
-      $("#species-list").innerHTML=(d.especies||[]).map(s=>`
-        <article>
-          <b>${esc(s.nombre_especie)}</b><br>
-          <small>${esc(s.dias_cosecha_aprox)} días aprox.</small>
-          <p>${esc(s.notas_cuidado||"Sin notas")}</p>
-        </article>`).join("")||"Sin especies";
+      $("#species-list").innerHTML=(d.especies||[]).map(s=>
+        `<article><b>${esc(s.nombre_especie)}</b><br><small>${esc(s.dias_cosecha_aprox)} días aprox.</small><p>${esc(s.notas_cuidado||"Sin notas")}</p></article>`
+      ).join("")||"Sin especies";
 
-      $("#teams-list").innerHTML=(d.equipos||[]).map(t=>`
-        <tr>
-          <td>${esc(t.id_equipo)}</td>
-          <td>${esc(t.ciclo_escolar)}</td>
-          <td>${esc(t.grupo)}</td>
-          <td>${esc(t.numero_equipo)}</td>
-          <td>${esc(t.integrantes||"—")}</td>
-        </tr>`).join("");
+      $("#teams-list").innerHTML=(d.equipos||[]).map(t=>
+        `<tr><td>${esc(t.id_equipo)}</td><td>${esc(t.ciclo_escolar)}</td><td>${esc(t.grupo)}</td><td>${esc(t.numero_equipo)}</td><td>${esc(t.integrantes||"—")}</td></tr>`
+      ).join("");
     }catch(err){
       msg($("#admin-login .message"),err.message,"error");
       card.classList.remove("hidden");

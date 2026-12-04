@@ -132,5 +132,4 @@ try {
   out(['ok'=>false,'error'=>'Error interno del servidor.'],500);
 }
 
-    $id=filter_var($in['id_equipo']??null,FILTER_VALIDATE_INT);
-    $number=filter_var($in['numero_equipo']??null,FILTER_VALIDATE_INT);
+  

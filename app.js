@@ -8,7 +8,6 @@ async function api(action,body=null){
     headers:{"Content-Type":"application/json"},
     body:JSON.stringify(body)
   };
-
   if(!opts.headers)opts.headers={};
   opts.headers.Accept="application/json";
 
@@ -58,6 +57,81 @@ function formData(form){
 
 function today(){
   return new Date().toISOString().slice(0,10);
+}
+
+function uniqueSpecies(items){
+  const found=new Map();
+
+  (Array.isArray(items)?items:[]).forEach(sp=>{
+    if(!sp || sp.id_especie===undefined || !sp.nombre_especie)return;
+
+    const key=String(sp.nombre_especie)
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g,"")
+      .trim()
+      .toLocaleLowerCase("es");
+
+    if(!found.has(key))found.set(key,sp);
+  });
+
+  return [...found.values()];
+}
+
+// Llena el selector de especies sin depender de que existan cultivos registrados.
+function fillSpeciesSelects(items){
+  const selects=$$(".species-select");
+  const list=uniqueSpecies(items);
+
+  selects.forEach(sel=>{
+    const previous=sel.value;
+
+    sel.replaceChildren(new Option("Selecciona una especie",""));
+
+    list.forEach(sp=>{
+      if(sp && sp.id_especie!==undefined && sp.nombre_especie){
+        sel.add(new Option(String(sp.nombre_especie),String(sp.id_especie)));
+      }
+    });
+
+    if(previous && [...sel.options].some(opt=>opt.value===previous)){
+      sel.value=previous;
+    }
+
+    if(list.length===0){
+      sel.replaceChildren(new Option("No hay especies en el catálogo",""));
+      sel.disabled=true;
+    }else{
+      sel.disabled=false;
+    }
+  });
+}
+
+function fillPlantSelects(items){
+  const list=Array.isArray(items)?items:[];
+
+  $$(".plant-select").forEach(sel=>{
+    const previous=sel.value;
+
+    sel.replaceChildren(new Option(
+      list.length?"Selecciona un cultivo":"Primero registra una planta en Identidad y siembra",
+      ""
+    ));
+
+    list.forEach(plant=>{
+      if(plant && plant.id_cultivo!==undefined){
+        sel.add(new Option(
+          `${plant.nombre_planta||plant.nombre_especie||"Cultivo"} · #${plant.id_cultivo}`,
+          String(plant.id_cultivo)
+        ));
+      }
+    });
+
+    if(previous && [...sel.options].some(opt=>opt.value===previous)){
+      sel.value=previous;
+    }
+
+    sel.disabled=list.length===0;
+  });
 }
 
 async function homePage(){
@@ -168,8 +242,7 @@ async function teamPage(){
         <path d="M68 82C101 66 108 41 100 16C75 29 65 49 63 74Z" fill="url(#cornLeaf)"/>
         <path d="M43 24C44 12 53 8 62 8C73 8 80 17 79 29L73 76C71 88 62 94 54 88C47 84 43 75 43 64Z" fill="url(#cornGold)" stroke="#f6d56c" stroke-width="2"/>
         <path d="M49 22L52 77M59 15L60 85M69 21L66 77" fill="none" stroke="#fff4b8" stroke-width="2" stroke-linecap="round" opacity=".8"/>
-        <path d="M43 28C31 20 26 12 27 5C42 9 50 17 53 28M77 27C90 18 94 10 92 3C80 8 73 16 69 27" fill="none" stroke="#8edb75" stroke-width="3" stroke-linecap="round"/>
-      </svg>`;
+        <path d="M43 28C31 20 26 12 27 5C42 9 50 17 53 28M77 27C90 18 94 10 92 3C80 8 73 16 69 27" fill="none" stroke="#8edb75" stroke-width="3" stroke-linecap="round"/></svg>`;
     }
 
     if(normalized.includes("frijol")){
@@ -190,8 +263,7 @@ async function teamPage(){
         <ellipse cx="43" cy="56" rx="9" ry="13" transform="rotate(38 43 56)" fill="url(#beanSeed)"/>
         <ellipse cx="62" cy="46" rx="9" ry="13" transform="rotate(38 62 46)" fill="url(#beanSeed)"/>
         <ellipse cx="79" cy="37" rx="8" ry="12" transform="rotate(38 79 37)" fill="url(#beanSeed)"/>
-        <path d="M18 65C8 72 7 81 11 89M100 29C108 23 111 15 107 9" fill="none" stroke="#8edb75" stroke-width="3" stroke-linecap="round"/>
-      </svg>`;
+        <path d="M18 65C8 72 7 81 11 89M100 29C108 23 111 15 107 9" fill="none" stroke="#8edb75" stroke-width="3" stroke-linecap="round"/></svg>`;
     }
 
     return `<svg class="species-art" viewBox="0 0 120 100" role="img" aria-label="Ilustración de planta">
@@ -228,18 +300,21 @@ async function teamPage(){
 
     try{
       const d=await api("dashboard");
-      plants=d.cultivos||[];
-      species=d.especies||[];
+      plants=Array.isArray(d.cultivos)?d.cultivos:[];
+      species=uniqueSpecies(d.especies);
 
+      fillSpeciesSelects(species);
+      fillPlantSelects(plants);
       renderSpecies(species);
 
       $("#total-cultivos").textContent=plants.length;
 
-      $("#en-crecimiento").textContent=plants.filter(
-        p=>!String(p.estado_actual||"").toLowerCase().includes("cosech")
+      const harvestedCount=plants.filter(
+        p=>String(p.estado_actual||"").trim().toLocaleLowerCase("es")==="cosechado"
       ).length;
 
-      $("#cosechados").textContent=plants.length-Number($("#en-crecimiento").textContent);
+      $("#cosechados").textContent=harvestedCount;
+      $("#en-crecimiento").textContent=plants.length-harvestedCount;
 
       $("#plants").innerHTML=plants.length?plants.map(p=>`
         <article class="plant-card">
@@ -254,31 +329,6 @@ async function teamPage(){
           <button type="button" class="delete-crop" data-delete-crop="${esc(p.id_cultivo)}">Eliminar registro completo</button>
         </article>
       `).join(""):'<div class="empty">Este equipo no tiene cultivos asignados.</div>';
-
-      $$(".plant-select").forEach(sel=>{
-        const old=sel.value;
-        sel.innerHTML=plants.map(p=>`
-          <option value="${esc(p.id_cultivo)}">${esc(p.nombre_planta||p.nombre_especie||"Cultivo")} · #${esc(p.id_cultivo)}</option>
-        `).join("");
-        if(old)sel.value=old;
-      });
-
-      $$(".species-select").forEach(sel=>{
-        const old=sel.value;
-
-        sel.innerHTML='<option value="">Selecciona Maíz, Frijol u otra especie</option>'+
-          species.map(sp=>`
-            <option value="${esc(sp.id_especie)}">${esc(sp.nombre_especie)}</option>
-          `).join("");
-
-        if(old && species.some(sp=>String(sp.id_especie)===String(old))){
-          sel.value=old;
-        }
-
-        if(species.length===0){
-          sel.innerHTML='<option value="">No hay especies en el catálogo docente</option>';
-        }
-      });
 
       $("#history-crop").value ||= plants[0]?.id_cultivo||"";
 
@@ -305,6 +355,7 @@ async function teamPage(){
 
       if(form.id==="care-form"){
         form.elements.fecha_cuidado.value=today();
+        toggleHarvestField();
       }
 
       await load();
@@ -365,6 +416,21 @@ async function teamPage(){
     e.preventDefault();
     submit(e.currentTarget,"care");
   });
+
+  const careType=$("#care-form [name=\"tipo_cuidado\"]");
+  const harvestField=$("#harvest-status-field");
+  const harvestStatus=$("#care-form [name=\"estado_cosecha\"]");
+
+  function toggleHarvestField(){
+    const isHarvest=careType.value==="Cosecha";
+    harvestField.hidden=!isHarvest;
+    harvestStatus.required=isHarvest;
+
+    if(!isHarvest)harvestStatus.value="";
+  }
+
+  careType.addEventListener("change",toggleHarvestField);
+  toggleHarvestField();
 
   $("#history-crop").addEventListener("change",loadHistory);
 

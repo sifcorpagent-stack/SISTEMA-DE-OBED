@@ -1,5 +1,4 @@
 <?php
-// GREEN_TRACK_API_COMPLETE_BUILD_2026_12_03
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 

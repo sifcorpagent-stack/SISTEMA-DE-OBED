@@ -1,20 +1,180 @@
+
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administración docente | Sistema de Cultivos OBJ</title><link rel="stylesheet" href="estilos.css"></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Administración docente | Sistema de Cultivos OBJ</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+
 <body data-page="admin">
-<header class="topbar"><a class="brand" href="index.html"><span class="brand-icon">🌴</span> OBG SISTEMA DE MONITOREO DE CULTIVOS</a><nav><a href="index.html">Volver al MENU ANTERIOR..</a></nav></header>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-icon">🌴</span>
+    OBG SISTEMA DE MONITOREO DE CULTIVOS
+  </a>
+  <nav>
+    <a href="index.html">Volver al MENU ANTERIOR..</a>
+  </nav>
+</header>
+
 <main class="container">
-  <section class="page-intro"><p class="eyebrow">GESTIÓN Y ESCALABILIDAD</p><h1>Administración docente</h1><p class="muted">este modulo esta hecho para monitorear alos estudiantes y asi.</p></section>
-  <section id="admin-login-card" class="login-card admin-login"><h2>Acceso docente</h2><form id="teacher-login"><label>Clave docente<input name="password" type="password" required autocomplete="current-password"></label><button class="primary">Entrar a administración</button><p class="message"></p></form></section>
-  <section id="admin-content" class="hidden">
-    <div class="section-heading"><div><p class="eyebrow">PANEL DE CONTROL</p><h2>Altas del huerto</h2></div><button id="teacher-logout" class="ghost">Cerrar administración</button></div>
-    <div class="forms-grid">
-      <form id="species-form" class="form-card"><h2>Registrar especie</h2><label>Nombre de especie<input name="nombre_especie" required maxlength="100" placeholder="Ej. Tomate"></label><label>Días aproximados para cosecha<input name="dias_cosecha_aprox" type="number" min="1" required></label><label>Notas de cuidado<textarea name="notas_cuidado" rows="3"></textarea></label><button class="primary">Agregar especie</button><p class="message"></p></form>
-      <form id="team-form" class="form-card"><h2>Registrar equipo</h2><label>ID del equipo<input name="id_equipo" type="number" min="1" required placeholder="Ej. 265036"></label><div class="two"><label>Ciclo escolar<input name="ciclo_escolar" required placeholder="2027"></label><label>Grupo<input name="grupo" required placeholder="503" value="503"></label></div><label>Número de equipo<input name="numero_equipo" type="number" min="1" required></label><label>Integrantes<textarea name="integrantes" rows="3" placeholder="Nombres de integrantes">Obed Emmanuel, Brisa Karime, Giovanni Alberto</textarea></label><label>Clave de acceso<input name="clave_acceso" required minlength="6"></label><button class="primary">Crear equipo</button><p class="message"></p></form>
-      <form id="crop-form" class="form-card"><h2>Asignar nueva maceta</h2><label>ID de cultivo<input name="id_cultivo" type="number" min="1" required placeholder="Ej. 2650361"></label><label>Equipo<select name="id_equipo" id="admin-teams" required></select></label><label>Especie<select name="id_especie" id="admin-species" required></select></label><label>Apodo inicial<input name="nombre_planta" maxlength="120" placeholder="Pendiente de bautizar"></label><label>Fecha de siembra<input name="fecha_siembra" type="date"></label><button class="primary">Asignar maceta</button><p class="message"></p></form>
-    </div>
-    <section class="section"><h2>Catálogo de especies</h2><div id="species-list" class="simple-list"></div></section>
-    <section class="section"><h2>Equipos registrados</h2><div class="table-wrap"><table><thead><tr><th>ID</th><th>Ciclo</th><th>Grupo</th><th>Equipo</th><th>Integrantes</th></tr></thead><tbody id="teams-list"></tbody></table></div></section>
+
+  <section class="page-intro">
+    <p class="eyebrow">GESTIÓN Y ESCALABILIDAD</p>
+    <h1>Administración docente</h1>
+    <p class="muted">este modulo esta hecho para monitorear alos estudiantes y asi.</p>
   </section>
-</main><script src="app.js"></script>
-</body></html>
+
+  <section id="admin-login-card" class="login-card admin-login">
+    <h2>Acceso docente</h2>
+    <form id="teacher-login">
+      <label>
+        Clave docente
+        <input name="password" type="password" required autocomplete="current-password">
+      </label>
+      <button class="primary">Entrar a administración</button>
+      <p class="message"></p>
+    </form>
+  </section>
+
+  <section id="admin-content" class="hidden">
+
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">PANEL DE CONTROL</p>
+        <h2>Altas del huerto</h2>
+      </div>
+      <button id="teacher-logout" class="ghost">Cerrar administración</button>
+    </div>
+
+    <div class="forms-grid">
+
+      <form id="species-form" class="form-card">
+        <h2>Registrar especie</h2>
+
+        <label>
+          Nombre de especie
+          <input name="nombre_especie" required maxlength="100" placeholder="Ej. Tomate">
+        </label>
+
+        <label>
+          Días aproximados para cosecha
+          <input name="dias_cosecha_aprox" type="number" min="1" required>
+        </label>
+
+        <label>
+          Notas de cuidado
+          <textarea name="notas_cuidado" rows="3"></textarea>
+        </label>
+
+        <button class="primary">Agregar especie</button>
+        <p class="message"></p>
+      </form>
+
+      <form id="team-form" class="form-card">
+        <h2>Registrar equipo</h2>
+
+        <label>
+          ID del equipo
+          <input name="id_equipo" type="number" min="1" required placeholder="Ej. 265036">
+        </label>
+
+        <div class="two">
+          <label>
+            Ciclo escolar
+            <input name="ciclo_escolar" required placeholder="2027">
+          </label>
+
+          <label>
+            Grupo
+            <input name="grupo" required placeholder="503" value="503">
+          </label>
+        </div>
+
+        <label>
+          Número de equipo
+          <input name="numero_equipo" type="number" min="1" required>
+        </label>
+
+        <label>
+          Integrantes
+          <textarea name="integrantes" rows="3" placeholder="Nombres de integrantes">Obed Emmanuel, Brisa Karime, Giovanni Alberto</textarea>
+        </label>
+
+        <label>
+          Clave de acceso
+          <input name="clave_acceso" required minlength="6">
+        </label>
+
+        <button class="primary">Crear equipo</button>
+        <p class="message"></p>
+      </form>
+
+      <form id="crop-form" class="form-card">
+        <h2>Asignar nueva maceta</h2>
+
+        <p class="muted">
+          El ID del cultivo será generado automáticamente por el sistema.
+        </p>
+
+        <label>
+          Equipo
+          <select name="id_equipo" id="admin-teams" required></select>
+        </label>
+
+        <label>
+          Especie
+          <select name="id_especie" id="admin-species" required></select>
+        </label>
+
+        <label>
+          Apodo inicial
+          <input name="nombre_planta" maxlength="120" placeholder="Pendiente de bautizar">
+        </label>
+
+        <label>
+          Fecha de siembra
+          <input name="fecha_siembra" type="date">
+        </label>
+
+        <button class="primary">Asignar maceta</button>
+        <p class="message"></p>
+      </form>
+
+    </div>
+
+    <section class="section">
+      <h2>Catálogo de especies</h2>
+      <div id="species-list" class="simple-list"></div>
+    </section>
+
+    <section class="section">
+      <h2>Equipos registrados</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Ciclo</th>
+              <th>Grupo</th>
+              <th>Equipo</th>
+              <th>Integrantes</th>
+            </tr>
+          </thead>
+          <tbody id="teams-list"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+
+</body>
+</html>

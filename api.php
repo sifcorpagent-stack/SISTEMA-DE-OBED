@@ -140,7 +140,7 @@ try {
         out(['ok' => true]);
     }
 
-    /* DATOS DEL EQUIPO ACTUAL */
+    /* DATOS DEL EQUIPO */
     if ($action === 'team') {
         $team = needTeam($pdo);
         out(['ok' => true, 'team' => $team]);
@@ -173,13 +173,19 @@ try {
                 ORDER BY b.fecha_registro DESC, b.id_bitacora DESC
                 LIMIT 1
             ) g ON TRUE
-            WHERE (:grupo = '' OR e.grupo::text = :grupo)
-              AND (:ciclo = '' OR e.ciclo_escolar::text = :ciclo)
+            WHERE (:grupo_filtro = '' OR e.grupo::text = :grupo_valor)
+              AND (:ciclo_filtro = '' OR e.ciclo_escolar::text = :ciclo_valor)
             ORDER BY e.grupo, e.numero_equipo, c.id_cultivo
         ";
 
         $q = $pdo->prepare($sql);
-        $q->execute(['grupo' => $group, 'ciclo' => $cycle]);
+        $q->execute([
+            'grupo_filtro' => $group,
+            'grupo_valor' => $group,
+            'ciclo_filtro' => $cycle,
+            'ciclo_valor' => $cycle
+        ]);
+
         $crops = $q->fetchAll();
 
         $filters = $pdo->query(
@@ -198,7 +204,7 @@ try {
         ]);
     }
 
-    /* TABLERO PRIVADO DEL EQUIPO */
+    /* TABLERO PRIVADO */
     if ($action === 'dashboard') {
         $team = needTeam($pdo);
 
@@ -253,6 +259,7 @@ try {
         out(['ok' => true]);
     }
 
+    /* CERRAR SESIÓN DOCENTE */
     if ($action === 'teacher_logout') {
         $_SESSION = [];
         session_destroy();
@@ -416,9 +423,9 @@ try {
             )->fetchColumn();
 
             $q = $pdo->prepare(
-                "INSERT INTO cultivos
+                'INSERT INTO cultivos
                  (id_cultivo, id_equipo, id_especie, nombre_planta, fecha_siembra)
-                 VALUES (:id, :team, :species, :name, :date)"
+                 VALUES (:id, :team, :species, :name, :date)'
             );
 
             $q->execute([
@@ -441,7 +448,7 @@ try {
         }
     }
 
-    /* ACTUALIZAR SOBRENOMBRE Y FECHA DE SIEMBRA */
+    /* ACTUALIZAR PLANTA */
     if ($action === 'update_plant') {
         $team = needTeam($pdo);
 
@@ -575,7 +582,7 @@ try {
         out(['ok' => true]);
     }
 
-    /* HISTORIAL DE CRECIMIENTO Y CUIDADOS */
+    /* HISTORIAL */
     if ($action === 'history') {
         $team = needTeam($pdo);
 

@@ -1,343 +1,271 @@
-const API = "api.php";
+const API="api.php";
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 
-const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-
-async function api(action, body = null) {
-  const options = body === null
-    ? {}
-    : {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
-      };
-
-  const response = await fetch(
-    `${API}?action=${encodeURIComponent(action)}`,
-    options
-  );
-
-  const raw = await response.text();
-  let data;
-
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    throw new Error(`Respuesta inválida del servidor (HTTP ${response.status}).`);
-  }
-
-  if (!response.ok || data.ok === false) {
-    throw new Error(data.error || `Error HTTP ${response.status}`);
-  }
-
+async function api(action,body=null){
+  const opts=body===null?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)};
+  const res=await fetch(`${API}?action=${encodeURIComponent(action)}`,opts);
+  const raw=await res.text();let data;
+  try{data=JSON.parse(raw)}catch{throw new Error(`Respuesta inválida del servidor (HTTP ${res.status}).`)}
+  if(!res.ok||data.ok===false)throw new Error(data.error||`Error HTTP ${res.status}`);
   return data;
 }
 
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, character => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[character]));
+function esc(v){
+  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-function msg(element, text, type = "") {
-  if (element) {
-    element.textContent = text;
-    element.className = `message ${type}`.trim();
-  }
+function msg(el,text,type=""){
+  if(el){el.textContent=text;el.className=`message ${type}`.trim()}
 }
 
-function formData(form) {
+function formData(form){
   return Object.fromEntries(new FormData(form).entries());
 }
 
-function today() {
-  return new Date().toISOString().slice(0, 10);
+function today(){
+  return new Date().toISOString().slice(0,10);
 }
 
-async function homePage() {
-  const login = $("#login-form");
+async function homePage(){
+  const login=$("#login-form");
 
-  login?.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const message = $("#login-message");
-    msg(message, "Validando…");
-
-    try {
-      await api("login", {
-        clave: $("#clave").value.trim()
-      });
-
-      location.href = "panel.html";
-    } catch (error) {
-      msg(message, error.message, "error");
+  login?.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const m=$("#login-message");
+    msg(m,"Validando…");
+    try{
+      await api("login",{clave:$("#clave").value.trim()});
+      location.href="panel.html";
+    }catch(err){
+      msg(m,err.message,"error");
     }
   });
 
-  const group = $("#filter-group");
-  const cycle = $("#filter-cycle");
+  const group=$("#filter-group");
+  const cycle=$("#filter-cycle");
 
-  async function load() {
-    msg($("#public-message"), "Cargando macetas…");
+  async function load(){
+    msg($("#public-message"),"Cargando macetas…");
 
-    try {
-      const data = await api("public_dashboard", {
-        grupo: group.value,
-        ciclo_escolar: cycle.value
+    try{
+      const d=await api("public_dashboard",{
+        grupo:group.value,
+        ciclo_escolar:cycle.value
       });
 
-      const rows = data.cultivos || [];
+      const rows=d.cultivos||[];
 
-      $("#public-table").innerHTML = rows.length
-        ? rows.map(crop => `
+      $("#public-table").innerHTML=rows.length
+        ? rows.map(c=>`
           <tr>
-            <td><strong>${esc(crop.id_cultivo)}</strong></td>
-            <td>Grupo ${esc(crop.grupo)} · Eq. ${esc(crop.numero_equipo)}</td>
-            <td>${esc(crop.nombre_planta || "Sin apodo")}</td>
-            <td>${esc(crop.nombre_especie || "Sin especie")}</td>
-            <td>${esc(crop.fecha_siembra || "Pendiente")}</td>
-            <td>${esc(crop.estado_actual || "Sin estado")}</td>
-            <td>${crop.altura_cm === null ? "Sin medición" : `${esc(crop.altura_cm)} cm`}</td>
-            <td>${esc(crop.fecha_cosecha || "—")}</td>
+            <td><strong>${esc(c.id_cultivo)}</strong></td>
+            <td>Grupo ${esc(c.grupo)} · Eq. ${esc(c.numero_equipo)}</td>
+            <td>${esc(c.nombre_planta||"Sin apodo")}</td>
+            <td>${esc(c.nombre_especie||"Sin especie")}</td>
+            <td>${esc(c.fecha_siembra||"Pendiente")}</td>
+            <td>${esc(c.estado_actual||"Sin estado")}</td>
+            <td>${c.altura_cm===null?"Sin medición":esc(c.altura_cm)+" cm"}</td>
+            <td>${esc(c.fecha_cosecha||"—")}</td>
           </tr>
         `).join("")
         : '<tr><td colspan="8">No hay cultivos para este filtro.</td></tr>';
 
-      $("#public-count").textContent = `${rows.length} maceta(s)`;
+      $("#public-count").textContent=`${rows.length} maceta(s)`;
 
-      if (!group.dataset.loaded) {
-        [...new Set((data.filtros || {}).grupos || [])]
-          .forEach(value => group.add(new Option(value, value)));
-
-        [...new Set((data.filtros || {}).ciclos || [])]
-          .forEach(value => cycle.add(new Option(value, value)));
-
-        group.dataset.loaded = "1";
+      if(!group.dataset.loaded){
+        [...new Set((d.filtros||{}).grupos||[])].forEach(v=>group.add(new Option(v,v)));
+        [...new Set((d.filtros||{}).ciclos||[])].forEach(v=>cycle.add(new Option(v,v)));
+        group.dataset.loaded="1";
       }
 
-      msg($("#public-message"), "Tablero actualizado.", "success");
-    } catch (error) {
-      msg($("#public-message"), error.message, "error");
-
-      $("#public-table").innerHTML =
-        '<tr><td colspan="8">No fue posible cargar el tablero.</td></tr>';
+      msg($("#public-message"),"Tablero actualizado.","success");
+    }catch(err){
+      msg($("#public-message"),err.message,"error");
+      $("#public-table").innerHTML='<tr><td colspan="8">No fue posible cargar el tablero.</td></tr>';
     }
   }
 
-  $("#public-refresh")?.addEventListener("click", load);
-  group?.addEventListener("change", load);
-  cycle?.addEventListener("change", load);
-
+  $("#public-refresh")?.addEventListener("click",load);
+  group?.addEventListener("change",load);
+  cycle?.addEventListener("change",load);
   load();
 }
 
-async function teamPage() {
-  try {
-    const info = await api("team");
-
-    $("#team-label").textContent =
-      `Equipo ${info.team.numero_equipo} · Grupo ${info.team.grupo} · ${info.team.ciclo_escolar}`;
-  } catch {
+async function teamPage(){
+  try{
+    const info=await api("team");
+    $("#team-label").textContent=`Equipo ${info.team.numero_equipo} · Grupo ${info.team.grupo} · ${info.team.ciclo_escolar}`;
+  }catch{
     location.replace("index.html");
     return;
   }
 
-  $("#logout").addEventListener("click", async () => {
-    try {
+  $("#logout").addEventListener("click",async()=>{
+    try{
       await api("logout");
-    } finally {
-      location.href = "index.html";
+    }finally{
+      location.href="index.html";
     }
   });
 
-  $("#refresh-team").addEventListener("click", load);
+  $("#refresh-team").addEventListener("click",load);
 
-  let plants = [];
-  let species = [];
+  let plants=[];
+  let species=[];
 
-  function fillSpeciesSelect() {
-    const select = $("#plant-form [name=id_especie]");
+  function fillSpeciesSelect(){
+    const select=$("#plant-form [name=id_especie]");
+    if(!select)return;
 
-    if (!select) return;
+    select.innerHTML='<option value="">Selecciona maíz o frijol…</option>'+species.map(s=>
+      `<option value="${esc(s.id_especie)}">${esc(s.nombre_especie)}</option>`
+    ).join("");
 
-    select.innerHTML =
-      '<option value="">Selecciona maíz o frijol…</option>' +
-      species.map(item => `
-        <option value="${esc(item.id_especie)}">
-          ${esc(item.nombre_especie)}
-        </option>
-      `).join("");
-
-    select.disabled = species.length === 0;
+    select.disabled=species.length===0;
   }
 
-  function fillPlantSelects() {
-    $$(".plant-select").forEach(select => {
-      const previousValue = select.value;
+  function fillPlantSelects(){
+    $$(".plant-select").forEach(sel=>{
+      const old=sel.value;
 
-      const placeholder = select.id === "history-crop"
-        ? "Selecciona una maceta…"
-        : "Primero registra una maceta en Identidad y siembra…";
+      const placeholder=sel.id==="history-crop"
+        ?"Selecciona una maceta…"
+        :"Primero registra una maceta en Identidad y siembra…";
 
-      select.innerHTML =
-        `<option value="">${placeholder}</option>` +
-        plants.map(plant => `
-          <option value="${esc(plant.id_cultivo)}">
-            ${esc(plant.nombre_planta || plant.nombre_especie || "Cultivo")}
-            · ${esc(plant.nombre_especie || "Sin especie")}
-            · #${esc(plant.id_cultivo)}
-          </option>
-        `).join("");
+      sel.innerHTML=`<option value="">${placeholder}</option>`+plants.map(p=>
+        `<option value="${esc(p.id_cultivo)}">${esc(p.nombre_planta||p.nombre_especie||"Cultivo")} · ${esc(p.nombre_especie||"Sin especie")} · #${esc(p.id_cultivo)}</option>`
+      ).join("");
 
-      select.value = plants.some(
-        plant => String(plant.id_cultivo) === String(previousValue)
-      ) ? previousValue : "";
-
-      select.disabled = plants.length === 0;
+      sel.value=plants.some(p=>String(p.id_cultivo)===String(old))?old:"";
+      sel.disabled=plants.length===0;
     });
 
-    if (
-      plants.length > 0 &&
-      !plants.some(
-        plant => String(plant.id_cultivo) === String($("#history-crop").value)
-      )
-    ) {
-      $("#history-crop").value = String(plants[0].id_cultivo);
+    if(plants.length&&!(plants.some(p=>String(p.id_cultivo)===String($("#history-crop").value)))){
+      $("#history-crop").value=String(plants[0].id_cultivo);
     }
   }
 
-  async function load() {
-    msg($("#team-status"), "Actualizando…");
+  async function load(){
+    msg($("#team-status"),"Actualizando…");
 
-    try {
-      const data = await api("dashboard");
+    try{
+      const d=await api("dashboard");
 
-      plants = data.cultivos || [];
-      species = data.especies || [];
+      plants=d.cultivos||[];
+      species=d.especies||[];
 
       fillSpeciesSelect();
       fillPlantSelects();
 
-      $("#total-cultivos").textContent = plants.length;
+      $("#total-cultivos").textContent=plants.length;
 
-      const growing = plants.filter(plant =>
-        !String(plant.estado_actual || "").toLowerCase().includes("cosech")
+      // Solo el estado exacto "Cosechado" cuenta como cosecha realizada.
+      const harvested=plants.filter(p=>
+        String(p.estado_actual||"").trim().toLowerCase()==="cosechado"
       ).length;
 
-      $("#en-crecimiento").textContent = growing;
-      $("#cosechados").textContent = plants.length - growing;
+      $("#en-crecimiento").textContent=plants.length-harvested;
+      $("#cosechados").textContent=harvested;
 
-      $("#plants").innerHTML = plants.length
-        ? plants.map(plant => `
+      $("#plants").innerHTML=plants.length
+        ? plants.map(p=>`
           <article class="plant-card">
-            <span class="pill">
-              ${esc(plant.estado_actual || "En seguimiento")}
-            </span>
-
-            <h3>${esc(plant.nombre_planta || "Planta sin apodo")}</h3>
-
-            <p><b>Maceta:</b> ${esc(plant.id_cultivo)}</p>
-            <p><b>Especie:</b> ${esc(plant.nombre_especie || "Sin especie")}</p>
-            <p><b>Siembra:</b> ${esc(plant.fecha_siembra || "Pendiente")}</p>
-
-            <p>
-              <b>Última altura:</b>
-              ${plant.altura_cm === null ? "Sin medición" : `${esc(plant.altura_cm)} cm`}
-            </p>
-
-            <p>
-              <b>Última medición:</b>
-              ${esc(plant.fecha_medicion || "—")}
-            </p>
-
-            <p>
-              <b>Cosecha:</b>
-              ${esc(plant.fecha_cosecha || "Pendiente")}
-            </p>
+            <span class="pill">${esc(p.estado_actual||"En seguimiento")}</span>
+            <h3>${esc(p.nombre_planta||"Planta sin apodo")}</h3>
+            <p><b>Maceta:</b> ${esc(p.id_cultivo)}</p>
+            <p><b>Especie:</b> ${esc(p.nombre_especie||"Sin especie")}</p>
+            <p><b>Siembra:</b> ${esc(p.fecha_siembra||"Pendiente")}</p>
+            <p><b>Última altura:</b> ${p.altura_cm===null?"Sin medición":esc(p.altura_cm)+" cm"}</p>
+            <p><b>Última medición:</b> ${esc(p.fecha_medicion||"—")}</p>
+            <p><b>Cosecha:</b> ${esc(p.fecha_cosecha||"Pendiente")}</p>
           </article>
         `).join("")
-        : `
-          <div class="empty">
-            Este equipo todavía no tiene macetas.
-            Registra una en “Identidad y siembra”.
-          </div>
-        `;
+        : '<div class="empty">Este equipo todavía no tiene macetas. Registra una en “Identidad y siembra”.</div>';
 
-      msg($("#team-status"), "Datos actualizados correctamente.", "success");
+      msg($("#team-status"),"Datos actualizados correctamente.","success");
 
       await loadHistory();
-    } catch (error) {
-      msg($("#team-status"), error.message, "error");
+    }catch(err){
+      msg($("#team-status"),err.message,"error");
     }
   }
 
-  async function submit(form, action) {
-    const message = $(".message", form);
-    msg(message, "Guardando…");
+  async function submit(form,action){
+    const m=$(".message",form);
+    msg(m,"Guardando…");
 
-    try {
-      await api(action, formData(form));
+    try{
+      await api(action,formData(form));
 
-      msg(message, "Registro guardado correctamente.", "success");
+      msg(m,"Registro guardado correctamente.","success");
 
       form.reset();
 
-      if (form.id === "growth-form") {
-        form.elements.fecha_registro.value = today();
+      if(form.id==="growth-form"){
+        form.elements.fecha_registro.value=today();
       }
 
-      if (form.id === "care-form") {
-        form.elements.fecha_cuidado.value = today();
+      if(form.id==="care-form"){
+        form.elements.fecha_cuidado.value=today();
+        toggleHarvestStatus();
       }
 
       await load();
-    } catch (error) {
-      msg(message, error.message, "error");
+    }catch(err){
+      msg(m,err.message,"error");
     }
   }
 
-  $("#plant-form").addEventListener("submit", event => {
-    event.preventDefault();
-    submit(event.currentTarget, "create_team_crop");
+  $("#plant-form").addEventListener("submit",e=>{
+    e.preventDefault();
+    submit(e.currentTarget,"create_team_crop");
   });
 
-  $("#growth-form").addEventListener("submit", event => {
-    event.preventDefault();
-    submit(event.currentTarget, "growth");
+  $("#growth-form").addEventListener("submit",e=>{
+    e.preventDefault();
+    submit(e.currentTarget,"growth");
   });
 
-  $("#care-form").addEventListener("submit", event => {
-    event.preventDefault();
-    submit(event.currentTarget, "care");
+  // Selector adicional que solo aparece cuando el tipo es Cosecha.
+  const careType=$("#care-form [name=tipo_cuidado]");
+  const harvestWrap=$("#harvest-status-wrap");
+  const harvestSelect=$("#care-form [name=estado_cosecha]");
+
+  function toggleHarvestStatus(){
+    const isHarvest=careType.value==="Cosecha";
+
+    harvestWrap.hidden=!isHarvest;
+    harvestSelect.required=isHarvest;
+
+    if(!isHarvest){
+      harvestSelect.value="";
+    }
+  }
+
+  careType.addEventListener("change",toggleHarvestStatus);
+  toggleHarvestStatus();
+
+  $("#care-form").addEventListener("submit",e=>{
+    e.preventDefault();
+    submit(e.currentTarget,"care");
   });
 
-  $("#history-crop").addEventListener("change", loadHistory);
+  $("#history-crop").addEventListener("change",loadHistory);
 
-  async function loadHistory() {
-    const id = $("#history-crop").value;
+  async function loadHistory(){
+    const id=$("#history-crop").value;
 
-    if (!id) {
-      $("#history").innerHTML = `
-        <p class="empty">
-          No hay macetas para consultar.
-          Registra una en Identidad y siembra.
-        </p>
-      `;
+    if(!id){
+      $("#history").innerHTML='<p class="empty">No hay macetas para consultar. Registra una en Identidad y siembra.</p>';
       return;
     }
 
-    try {
-      const data = await api("history", {
-        id_cultivo: id
-      });
+    try{
+      const d=await api("history",{id_cultivo:id});
+      const rows=d.historial||[];
 
-      const rows = data.historial || [];
-
-      $("#history").innerHTML = rows.length
+      $("#history").innerHTML=rows.length
         ? `
           <table>
             <thead>
@@ -349,166 +277,125 @@ async function teamPage() {
                 <th>Detalles</th>
               </tr>
             </thead>
-
             <tbody>
-              ${rows.map(row => `
+              ${rows.map(r=>`
                 <tr>
-                  <td>${esc(row.fecha)}</td>
-                  <td>${esc(row.tipo)}</td>
-                  <td>
-                    ${row.altura_cm === null ? "—" : `${esc(row.altura_cm)} cm`}
-                  </td>
-                  <td>${esc(row.cantidad_hojas ?? "—")}</td>
-                  <td>${esc(row.detalles || "—")}</td>
+                  <td>${esc(r.fecha)}</td>
+                  <td>${esc(r.tipo)}</td>
+                  <td>${r.altura_cm===null?"—":esc(r.altura_cm)+" cm"}</td>
+                  <td>${esc(r.cantidad_hojas??"—")}</td>
+                  <td>${esc(r.detalles||"—")}</td>
                 </tr>
               `).join("")}
             </tbody>
           </table>
         `
-        : `
-          <p class="empty">
-            Todavía no hay mediciones ni cuidados registrados para esta planta.
-          </p>
-        `;
-    } catch (error) {
-      $("#history").innerHTML =
-        `<p class="message error">${esc(error.message)}</p>`;
+        : '<p class="empty">Todavía no hay mediciones ni cuidados registrados para esta planta.</p>';
+    }catch(err){
+      $("#history").innerHTML=`<p class="message error">${esc(err.message)}</p>`;
     }
   }
 
-  $("#growth-form").elements.fecha_registro.value = today();
-  $("#care-form").elements.fecha_cuidado.value = today();
+  $("#growth-form").elements.fecha_registro.value=today();
+  $("#care-form").elements.fecha_cuidado.value=today();
 
   await load();
 }
 
-async function adminPage() {
-  const login = $("#teacher-login");
-  const card = $("#admin-login-card");
-  const content = $("#admin-content");
+async function adminPage(){
+  const login=$("#teacher-login");
+  const card=$("#admin-login-card");
+  const content=$("#admin-content");
 
-  login.addEventListener("submit", async event => {
-    event.preventDefault();
+  login.addEventListener("submit",async e=>{
+    e.preventDefault();
 
-    const message = $(".message", login);
-    msg(message, "Validando…");
+    const m=$(".message",login);
+    msg(m,"Validando…");
 
-    try {
-      await api("teacher_login", {
-        password: login.elements.password.value
-      });
-
+    try{
+      await api("teacher_login",{password:login.elements.password.value});
       card.classList.add("hidden");
       content.classList.remove("hidden");
-
       await loadAdmin();
-    } catch (error) {
-      msg(message, error.message, "error");
+    }catch(err){
+      msg(m,err.message,"error");
     }
   });
 
-  $("#teacher-logout").addEventListener("click", async () => {
-    try {
+  $("#teacher-logout").addEventListener("click",async()=>{
+    try{
       await api("teacher_logout");
-    } finally {
+    }finally{
       location.reload();
     }
   });
 
-  async function loadAdmin() {
-    try {
-      const data = await api("admin_data");
+  async function loadAdmin(){
+    try{
+      const d=await api("admin_data");
 
-      $("#admin-species").innerHTML = (data.especies || [])
-        .map(species => `
-          <option value="${esc(species.id_especie)}">
-            ${esc(species.nombre_especie)} (#${esc(species.id_especie)})
-          </option>
-        `).join("");
+      $("#admin-species").innerHTML=(d.especies||[]).map(s=>
+        `<option value="${esc(s.id_especie)}">${esc(s.nombre_especie)} (#${esc(s.id_especie)})</option>`
+      ).join("");
 
-      $("#admin-teams").innerHTML = (data.equipos || [])
-        .map(team => `
-          <option value="${esc(team.id_equipo)}">
-            Grupo ${esc(team.grupo)}
-            · Equipo ${esc(team.numero_equipo)}
-            · ${esc(team.ciclo_escolar)}
-          </option>
-        `).join("");
+      $("#admin-teams").innerHTML=(d.equipos||[]).map(t=>
+        `<option value="${esc(t.id_equipo)}">Grupo ${esc(t.grupo)} · Equipo ${esc(t.numero_equipo)} · ${esc(t.ciclo_escolar)}</option>`
+      ).join("");
 
-      $("#species-list").innerHTML = (data.especies || [])
-        .map(species => `
-          <article>
-            <b>${esc(species.nombre_especie)}</b>
-            <br>
-            <small>${esc(species.dias_cosecha_aprox)} días aprox.</small>
-            <p>${esc(species.notas_cuidado || "Sin notas")}</p>
-          </article>
-        `).join("") || "Sin especies";
+      $("#species-list").innerHTML=(d.especies||[]).map(s=>
+        `<article><b>${esc(s.nombre_especie)}</b><br><small>${esc(s.dias_cosecha_aprox)} días aprox.</small><p>${esc(s.notas_cuidado||"Sin notas")}</p></article>`
+      ).join("")||"Sin especies";
 
-      $("#teams-list").innerHTML = (data.equipos || [])
-        .map(team => `
-          <tr>
-            <td>${esc(team.id_equipo)}</td>
-            <td>${esc(team.ciclo_escolar)}</td>
-            <td>${esc(team.grupo)}</td>
-            <td>${esc(team.numero_equipo)}</td>
-            <td>${esc(team.integrantes || "—")}</td>
-          </tr>
-        `).join("");
-    } catch (error) {
-      msg($("#admin-login .message"), error.message, "error");
-
+      $("#teams-list").innerHTML=(d.equipos||[]).map(t=>
+        `<tr><td>${esc(t.id_equipo)}</td><td>${esc(t.ciclo_escolar)}</td><td>${esc(t.grupo)}</td><td>${esc(t.numero_equipo)}</td><td>${esc(t.integrantes||"—")}</td></tr>`
+      ).join("");
+    }catch(err){
+      msg($("#admin-login .message"),err.message,"error");
       card.classList.remove("hidden");
       content.classList.add("hidden");
     }
   }
 
-  async function submitAdmin(form, action) {
-    const message = $(".message", form);
-    msg(message, "Guardando…");
+  async function submitAdmin(form,action){
+    const m=$(".message",form);
+    msg(m,"Guardando…");
 
-    try {
-      await api(action, formData(form));
-
-      msg(message, "Registro creado correctamente.", "success");
-
+    try{
+      await api(action,formData(form));
+      msg(m,"Registro creado correctamente.","success");
       form.reset();
-
       await loadAdmin();
-    } catch (error) {
-      msg(message, error.message, "error");
+    }catch(err){
+      msg(m,err.message,"error");
     }
   }
 
-  $("#species-form").addEventListener("submit", event => {
-    event.preventDefault();
-    submitAdmin(event.currentTarget, "create_species");
+  $("#species-form").addEventListener("submit",e=>{
+    e.preventDefault();
+    submitAdmin(e.currentTarget,"create_species");
   });
 
-  $("#team-form").addEventListener("submit", event => {
-    event.preventDefault();
-    submitAdmin(event.currentTarget, "create_team");
+  $("#team-form").addEventListener("submit",e=>{
+    e.preventDefault();
+    submitAdmin(e.currentTarget,"create_team");
   });
 
-  $("#crop-form").addEventListener("submit", event => {
-    event.preventDefault();
-    submitAdmin(event.currentTarget, "create_crop");
+  $("#crop-form").addEventListener("submit",e=>{
+    e.preventDefault();
+    submitAdmin(e.currentTarget,"create_crop");
   });
 
-  try {
+  try{
     await api("admin_data");
-
     card.classList.add("hidden");
     content.classList.remove("hidden");
-
     await loadAdmin();
-  } catch {
-    // El formulario docente permanece visible hasta iniciar sesión.
-  }
+  }catch{}
 }
 
-const page = document.body.dataset.page;
+const page=document.body.dataset.page;
 
-if (page === "home") homePage();
-if (page === "team") teamPage();
-if (page === "admin") adminPage();
+if(page==="home")homePage();
+if(page==="team")teamPage();
+if(page==="admin")adminPage();
